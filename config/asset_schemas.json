@@ -1,0 +1,100 @@
+{
+  "network": {
+    "name": "Thiết Bị Mạng",
+    "color": "#0a84ff",
+    "icon": "fa-solid fa-network-wired",
+    "fields": [
+      { "key": "management_ip", "label": "Địa chỉ IP Quản Trị", "type": "text", "placeholder": "VD: 192.168.1.1", "required": true },
+      { "key": "protocol", "label": "Giao Thức Quản Trị", "type": "select", "options": ["SSH", "HTTPS", "HTTP", "Telnet", "SNMPv3", "Console"], "default": "SSH" },
+      { "key": "management_port", "label": "Cổng Quản Trị (Port)", "type": "number", "placeholder": "22 hoặc 443" },
+      { "key": "enable_secret", "label": "Mật Khẩu Enable / Secret", "type": "password", "placeholder": "Mật khẩu cấp đặc quyền Cisco/Juniper/Fortinet" },
+      { "key": "model", "label": "Dòng Máy / Model Thiết Bị", "type": "text", "placeholder": "VD: FortiGate 100F, Cisco WS-C3850" },
+      { "key": "firmware", "label": "Phiên Bản Firmware / OS", "type": "text", "placeholder": "VD: FortiOS 7.2.5, IOS-XE 16.12" },
+      { "key": "vlan", "label": "VLAN Quản Trị", "type": "text", "placeholder": "VD: VLAN 99 (MGMT)" },
+      { "key": "location", "label": "Vị Trí Tủ Rack / Tầng", "type": "text", "placeholder": "VD: DC Tầng 3 - Tủ Rack A01, U12" }
+    ]
+  },
+  "server": {
+    "name": "Máy Chủ & Ảo Hóa",
+    "color": "#5e5ce6",
+    "icon": "fa-solid fa-server",
+    "fields": [
+      { "key": "server_ip", "label": "IP Máy Chủ / OS IP", "type": "text", "placeholder": "VD: 10.0.0.15", "required": true },
+      { "key": "remote_protocol", "label": "Phương Thức Điều Khiển Từ Xa", "type": "select", "options": ["RDP (Windows Remote Desktop)", "SSH (Linux Console)", "vSphere Web Client (HTTPS)", "Proxmox Web GUI", "iDRAC / iLO Web", "VNC"], "default": "SSH (Linux Console)" },
+      { "key": "remote_port", "label": "Cổng Kết Nối (Port)", "type": "number", "placeholder": "22, 3389, 443, 8006" },
+      { "key": "os_type", "label": "Hệ Điều Hành / Nền Tảng", "type": "select", "options": ["VMware ESXi 8.0", "VMware ESXi 7.0", "Proxmox VE 8.x", "Windows Server 2022", "Windows Server 2019", "Ubuntu Server 24.04/22.04 LTS", "Red Hat Enterprise Linux 9", "Debian Linux", "AlmaLinux / Rocky Linux"], "default": "Ubuntu Server 24.04/22.04 LTS" },
+      { "key": "idrac_ip", "label": "Địa chỉ iDRAC / iLO / IPMI", "type": "text", "placeholder": "VD: 192.168.100.15" },
+      { "key": "idrac_user", "label": "Tài khoản iDRAC / iLO", "type": "text", "placeholder": "root / Administrator" },
+      { "key": "idrac_pass", "label": "Mật khẩu iDRAC / iLO", "type": "password", "placeholder": "Mật khẩu quản trị phần cứng" },
+      { "key": "hardware_specs", "label": "Cấu Hình Phần Cứng", "type": "text", "placeholder": "VD: 2x Xeon Gold 6248R / 128GB RAM / 4x 1.92TB NVMe" },
+      { "key": "service_tag", "label": "Service Tag / Serial Máy", "type": "text", "placeholder": "VD: Dell 7X89KL2" },
+      { "key": "location", "label": "Vị Trí Tủ Rack / DC", "type": "text", "placeholder": "VD: Rack B02, U20-U22" }
+    ]
+  },
+  "admin": {
+    "name": "Quản Trị Hệ Thống",
+    "color": "#ff375f",
+    "icon": "fa-solid fa-shield-halved",
+    "fields": [
+      { "key": "account_scope", "label": "Phạm Vi & Cấp Quyền Quản Trị", "type": "select", "options": ["Active Directory Domain Admin", "Enterprise Admin (AD Forest)", "Linux Root / Sudoer", "Microsoft 365 / Entra ID Global Admin", "AWS Organization / Root Admin", "Google Workspace Super Admin", "Service Account / Kerberos Keytab"], "default": "Active Directory Domain Admin" },
+      { "key": "domain_tenant", "label": "Tên Domain / Tenant ID", "type": "text", "placeholder": "VD: CORP.LOCAL hoặc f39b1a..." },
+      { "key": "rotation_cycle", "label": "Chu Kỳ Đổi Mật Khẩu Bắt Buộc", "type": "select", "options": ["30 ngày", "60 ngày", "90 ngày", "180 ngày", "Không yêu cầu đổi định kỳ"], "default": "90 ngày" },
+      { "key": "mfa_backup", "label": "Khóa Dự Phòng MFA / 2FA Backup Codes", "type": "password", "placeholder": "16 mã backup hoặc Seed bí mật TOTP" },
+      { "key": "assigned_engineer", "label": "Kỹ Sư / Bộ Phận Phụ Trách", "type": "text", "placeholder": "VD: Nguyễn Văn A (Trưởng nhóm SysAdmin)" }
+    ]
+  },
+  "database": {
+    "name": "Cơ Sở Dữ Liệu",
+    "color": "#30d158",
+    "icon": "fa-solid fa-database",
+    "fields": [
+      { "key": "db_engine", "label": "Loại Hệ Quản Trị CSDL (RDBMS)", "type": "select", "options": ["Oracle Database 19c/21c", "Microsoft SQL Server", "PostgreSQL", "MySQL / MariaDB", "Redis Cluster", "MongoDB"], "default": "PostgreSQL" },
+      { "key": "host_ip", "label": "Host IP / Cluster VIP", "type": "text", "placeholder": "VD: 10.0.10.50", "required": true },
+      { "key": "port", "label": "Cổng Kết Nối (Port)", "type": "number", "placeholder": "5432, 1521, 1433, 3306" },
+      { "key": "db_name", "label": "Tên Database / Oracle SID / PDB", "type": "text", "placeholder": "VD: erp_production hoặc ORCLPDB1" },
+      { "key": "role_privilege", "label": "Cấp Quyền Tài Khoản", "type": "select", "options": ["DBA / SYS / SA (Toàn Quyền Quản Trị)", "Read-Write (Ứng dụng)", "Read-Only (Báo cáo & Phân tích)", "Replication / Sync Account"], "default": "DBA / SYS / SA (Toàn Quyền Quản Trị)" },
+      { "key": "charset", "label": "Bảng Mã & Collation", "type": "text", "placeholder": "VD: UTF8, AL32UTF8" },
+      { "key": "connection_string", "label": "Chuỗi Kết Nối Mẫu (JDBC / URI)", "type": "text", "placeholder": "VD: postgresql://user:pass@10.0.10.50:5432/erp_prod" }
+    ]
+  },
+  "webapp": {
+    "name": "Dịch Vụ & Web App",
+    "color": "#64d2ff",
+    "icon": "fa-solid fa-globe",
+    "fields": [
+      { "key": "service_type", "label": "Loại Ứng Dụng & Dịch Vụ", "type": "select", "options": ["Hệ Thống Quản Trị Nhân Sự (HRM)", "Hệ Thống Kế Toán / ERP (SAP/Odoo)", "Hệ Thống Chăm Sóc Khách Hàng (CRM)", "Cổng VPN / Remote Access", "Hệ Thống Email Doanh Nghiệp (Exchange/Zimbra)", "Internal Wiki / Confluence"], "default": "Hệ Thống Quản Trị Nhân Sự (HRM)" },
+      { "key": "login_url", "label": "Đường Dẫn Đăng Nhập Người Dùng", "type": "text", "placeholder": "VD: https://hrm.congty.vn" },
+      { "key": "admin_url", "label": "Đường Dẫn Bảng Điều Khiển Admin", "type": "text", "placeholder": "VD: https://hrm.congty.vn/admin" },
+      { "key": "auth_mode", "label": "Cơ Chế Xác Thực (Authentication)", "type": "select", "options": ["Local User/Pass", "SSO SAML 2.0 / OIDC", "LDAP / Active Directory", "Google Workspace SSO", "Microsoft 365 Entra ID"], "default": "Local User/Pass" },
+      { "key": "tech_stack", "label": "Nền Tảng Công Nghệ", "type": "text", "placeholder": "VD: Laravel + Vue, Spring Boot, Node.js" },
+      { "key": "vendor_partner", "label": "Đối Tác Phát Triển / Hỗ Trợ Kỹ Thuật", "type": "text", "placeholder": "VD: Công ty Phần mềm ABC" }
+    ]
+  },
+  "license": {
+    "name": "Key Bản Quyền Phần Mềm",
+    "color": "#ff9f0a",
+    "icon": "fa-solid fa-key",
+    "fields": [
+      { "key": "software_name", "label": "Tên Phần Mềm Được Cấp Phép", "type": "text", "placeholder": "VD: Windows Server 2022 Datacenter", "required": true },
+      { "key": "license_type", "label": "Hình Thức Cấp Phép (License Model)", "type": "select", "options": ["Theo Số Lượng Core (Per Core)", "Theo Số Lượng User/Device CALs", "Cấp Phép Vĩnh Viễn (Perpetual)", "Thuê Bao Hàng Năm (Subscription)", "OEM Đi Kèm Máy"], "default": "Theo Số Lượng Core (Per Core)" },
+      { "key": "license_key", "label": "Key Bản Quyền / Serial Kích Hoạt", "type": "password", "placeholder": "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX", "required": true },
+      { "key": "quantity", "label": "Số Lượng Cấp Phép (Cores / CALs / Máy)", "type": "text", "placeholder": "VD: 32 Cores hoặc 50 CALs" },
+      { "key": "po_number", "label": "Số Hợp Đồng Mua Sắm / Hóa Đơn / PO", "type": "text", "placeholder": "VD: HĐ-2025/08/MS-HB" },
+      { "key": "supplier", "label": "Đại Lý Cung Cấp Bản Quyền", "type": "text", "placeholder": "VD: FPT IS / Softline / CMC" }
+    ]
+  },
+  "certificate": {
+    "name": "Chứng Thư & Tên Miền",
+    "color": "#bf5af2",
+    "icon": "fa-solid fa-certificate",
+    "fields": [
+      { "key": "domain_name", "label": "Tên Miền Đăng Ký (FQDN)", "type": "text", "placeholder": "VD: *.congty.vn hoặc portal.congty.vn", "required": true },
+      { "key": "cert_type", "label": "Loại Chứng Thư SSL/TLS", "type": "select", "options": ["Wildcard SSL (*.domain.vn)", "Multi-Domain SAN", "Single Domain DV (Xác minh tên miền)", "Organization Validated (OV)", "Extended Validation (EV)"], "default": "Wildcard SSL (*.domain.vn)" },
+      { "key": "issuer_ca", "label": "Tổ Chức Cấp Phát (Certificate Authority)", "type": "select", "options": ["DigiCert", "Sectigo (Comodo)", "GlobalSign", "Let's Encrypt (Miễn phí)", "GeoTrust", "VNPT-CA / Viettel-CA"], "default": "DigiCert" },
+      { "key": "dns_registrar", "label": "Nhà Đăng Ký Tên Miền (DNS Registrar)", "type": "text", "placeholder": "VD: PA Việt Nam, Mắt Bão, Cloudflare" },
+      { "key": "nameservers", "label": "Cặp Máy Chủ NameServers", "type": "text", "placeholder": "VD: ns1.cloudflare.com, ns2.cloudflare.com" },
+      { "key": "key_passphrase", "label": "Mật Khẩu Private Key (Passphrase)", "type": "password", "placeholder": "Passphrase giải mã khóa bí mật SSL" },
+      { "key": "auto_renew", "label": "Chế Độ Tự Động Gia Hạn", "type": "select", "options": ["Tự động gia hạn qua thẻ", "Gia hạn thủ công qua hợp đồng hàng năm"], "default": "Gia hạn thủ công qua hợp đồng hàng năm" }
+    ]
+  }
+}

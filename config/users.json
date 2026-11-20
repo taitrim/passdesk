@@ -1,0 +1,38 @@
+[
+  {
+    "username": "admin",
+    "full_name": "Quản Trị Viên Tối Cao",
+    "password_hash": "Admin@Company2026!",
+    "role": "admin",
+    "role_label": "Super Admin (Toàn Quyền)",
+    "allowed_clients": ["*"],
+    "can_view_secrets": true,
+    "can_edit": true,
+    "can_manage_users": true,
+    "created_at": "2026-01-01"
+  },
+  {
+    "username": "kythuat_ha_tang",
+    "full_name": "Kỹ Thuật Viên Vận Hành",
+    "password_hash": "Tech@2026!",
+    "role": "operator",
+    "role_label": "IT Operator (Vận Hành)",
+    "allowed_clients": ["*"],
+    "can_view_secrets": true,
+    "can_edit": true,
+    "can_manage_users": false,
+    "created_at": "2026-02-15"
+  },
+  {
+    "username": "kiem_toan_vien",
+    "full_name": "Kiểm Toán An Toàn & Độc Lập",
+    "password_hash": "Audit@2026!",
+    "role": "readonly",
+    "role_label": "Auditor (Chỉ Xem - Ẩn Pass)",
+    "allowed_clients": ["*"],
+    "can_view_secrets": false,
+    "can_edit": false,
+    "can_manage_users": false,
+    "created_at": "2026-03-01"
+  }
+]
