@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PassDesk - Quản Lý Hạ Tầng & Mật Khẩu Doanh Nghiệp</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        /* TwinDesk Exact Theme Variables (from TwinDesk app.css & ui-glass.css) */
+        :root {
+            --accent: #0a84ff;
+            --accent-soft: rgba(10, 132, 255, 0.16);
+            --sidebar-bg: #1e1e24;
+            --content-bg: #141418;
+            --card-bg: #22222a;
+            --card-hover: #292934;
+            --line: rgba(255, 255, 255, 0.08);
+            --row-line: rgba(255, 255, 255, 0.06);
+            --text-main: #f5f5f7;
+            --text-muted: #98989d;
+            --text-faint: #6c6c70;
+            --good: #32d74b;
+            --warn: #ffb340;
+            --bad: #ff453a;
+        }
+
+        body {
+            background: var(--content-bg);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* TwinDesk Backdrop Subtle Ambient Glow */
+        .twindesk-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(120% 90% at 0% 0%, rgba(10, 132, 255, 0.12), transparent 60%),
+                radial-gradient(110% 85% at 100% 100%, rgba(191, 90, 242, 0.1), transparent 65%),
+                #141418;
+        }
+
+        /* TwinDesk Sidebar */
+        .td-sidebar {
+            width: 250px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--line);
+        }
+
+        /* TwinDesk Nav Item */
+        .td-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+            transition: all 0.15s ease;
+        }
+        .td-nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .td-nav-item.active {
+            background: var(--accent);
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(10, 132, 255, 0.35);
+        }
+        .td-nav-item.active .td-tile {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        /* TwinDesk Square Tile Icons */
+        .td-tile {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+            font-size: 11px;
+            color: #ffffff;
+        }
+
+        /* TwinDesk Segmented Control (Category switcher) */
+        .td-segmented {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 3px;
+            display: inline-flex;
+            gap: 2px;
+        }
+        .td-segmented-btn {
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .td-segmented-btn:hover {
+            color: var(--text-main);
+        }
+        .td-segmented-btn.active {
+            background: var(--card-bg);
+            color: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        /* TwinDesk Card (Apple Settings Style) */
+        .td-card {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: all 0.15s ease;
+        }
+        .td-card:hover {
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        /* TwinDesk Status Pills */
+        .td-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .td-pill.good { background: rgba(50, 215, 75, 0.15); color: var(--good); }
+        .td-pill.warn { background: rgba(255, 179, 64, 0.15); color: var(--warn); }
+        .td-pill.bad { background: rgba(255, 69, 58, 0.15); color: var(--bad); }
+        .td-pill.accent { background: var(--accent-soft); color: var(--accent); }
+
+        /* TwinDesk Primary Button */
+        .td-btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(10, 132, 255, 0.35);
+            transition: all 0.15s ease;
+        }
+        .td-btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-0.5px);
+        }
+
+        .td-btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 12px;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            transition: all 0.15s ease;
+        }
+        .td-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Monospace Tag */
+        .td-tag {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 11px;
+        }
+
+        /* Inputs */
+        .td-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 7px 10px;
+            font-size: 12px;
+            transition: border-color 0.15s ease;
+        }
+        .td-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex overflow-hidden" x-data="passDeskApp()" x-init="initApp()" x-cloak>
+
+    <!-- TwinDesk Ambient Backdrop -->
+    <div class="twindesk-backdrop"></div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div class="fixed top-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none">
+        <template x-for="t in toasts" :key="t.id">
+            <div class="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl shadow-2xl transition-all border backdrop-blur-xl"
+                 :class="{
+                    'bg-emerald-600/90 border-emerald-400/30 text-white': t.type === 'success',
+                    'bg-rose-600/90 border-rose-400/30 text-white': t.type === 'error',
+                    'bg-amber-600/90 border-amber-400/30 text-white': t.type === 'warning',
+                    'bg-blue-600/90 border-blue-400/30 text-white': t.type === 'info'
+                 }">
+                <i :class="t.icon" class="text-sm"></i>
+                <span class="text-xs font-semibold" x-text="t.message"></span>
+            </div>
+        </template>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. MÀN HÌNH KHÓA (UNLOCK SCREEN - TWINDESK IDENTITY STYLE)             -->
+    <!-- ===================================================================== -->
+    <div x-show="!isUnlocked" class="relative z-10 w-full min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-sm td-card p-7 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 mx-auto flex items-center justify-center text-white text-3xl shadow-xl shadow-blue-500/25 mb-4 border border-white/20">
+                <i class="fa-solid fa-server"></i>
+            </div>
+            
+            <h1 class="text-xl font-bold tracking-tight text-white flex items-center justify-center gap-2">
+                <span>PassDesk</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">ITAM · V2</span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Quản Lý Hạ Tầng & Mật Khẩu Đa Khách Hàng</p>
+
+            <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-300 font-mono">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="truncate max-w-[220px]">Enterprise_Password_Vault.kdbx</span>
+            </div>
+
+            <form @submit.prevent="unlockVault" class="space-y-4 mt-6 text-left">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Master Password</label>
+                    <div class="relative">
+                        <input :type="showUnlockPassword ? 'text' : 'password'"
+                               x-model="unlockPassword"
+                               placeholder="Nhập Master Password..."
+                               class="w-full td-input text-xs pr-9 py-2"
+                               autofocus required>
+                        <button type="button" @click="showUnlockPassword = !showUnlockPassword"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                            <i :class="showUnlockPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" class="text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        :disabled="isUnlocking"
+                        class="w-full td-btn-primary py-2.5 flex items-center justify-center gap-2">
+                    <span x-show="!isUnlocking" class="flex items-center gap-2">
+                        <i class="fa-solid fa-lock-open text-xs"></i>
+                        <span>Mở Khóa Hạ Tầng</span>
+                    </span>
+                    <span x-show="isUnlocking" class="flex items-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin text-xs"></i>
+                        <span>Đang giải mã AES-256...</span>
+                    </span>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-white/5 text-center">
+                <p class="text-[11px] text-slate-500">Mật khẩu mẫu: <span class="font-mono text-blue-400 font-semibold bg-white/5 px-2 py-0.5 rounded">Admin@Company2026!</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. GIAO DIỆN CHÍNH (TWINDESK EXACT NATIVE DESKTOP LAYOUT)             -->
+    <!-- ===================================================================== -->
+    <div x-show="isUnlocked" class="relative z-10 flex w-full h-screen overflow-hidden">
+
+        <!-- TWINDESK SIDEBAR (#sidebar) -->
+        <aside class="td-sidebar flex flex-col flex-shrink-0 select-none">
+            <!-- Identity Header (TwinDesk .identity) -->
+            <div class="p-4 border-b border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-base shadow-md shadow-blue-500/20 border border-white/20">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-sm text-white">PassDesk</span>
+                            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">ITAM</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>Shared Vault</span>
+                        </div>
+                    </div>
+                </div>
+                <button @click="lockVault" title="Khóa Vault" class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-white/5 rounded-lg transition-colors">
+                    <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Global Navigation Tabs (#nav) -->
+            <div class="p-2 space-y-1">
+                <button @click="currentView = 'dashboard'; activeClient = null"
+                        :class="currentView === 'dashboard' ? 'active' : ''"
+                        class="td-nav-item">
+                    <div class="td-tile bg-blue-600"><i class="fa-solid fa-chart-pie"></i></div>
+                    <span class="flex-1 text-left">Tổng Quan</span>
+                </button>
+
+                <button @click="currentView = 'audit'; activeClient = null"
+                        :class="currentView === 'audit' ? 'active' : ''"
+                        class="td-nav-item">
+                    <div class="td-tile bg-amber-600"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <span class="flex-1 text-left">Cảnh Báo An Toàn</span>
+                    <span x-show="stats.expired_count + stats.weak_count + stats.expiring_soon_count > 0"
+                          class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-500/30 text-rose-300"
+                          x-text="stats.expired_count + stats.weak_count + stats.expiring_soon_count"></span>
+                </button>
+            </div>
+
+            <div class="h-[1px] bg-white/5 mx-3 my-1"></div>
+
+            <!-- Client Section Header -->
+            <div class="px-3.5 py-2 flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Khách Hàng / Đơn Vị</span>
+                <button @click="openCreateClientModal()" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 font-semibold">
+                    <i class="fa-solid fa-plus text-[10px]"></i> Thêm
+                </button>
+            </div>
+
+            <!-- Client Filter -->
+            <div class="px-2.5 pb-2">
+                <div class="relative">
+                    <input type="text" x-model="searchClientQuery" placeholder="Lọc khách hàng..."
+                           class="w-full td-input text-xs py-1 pl-7">
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-[10px]"></i>
+                </div>
+            </div>
+
+            <!-- Client List -->
+            <div class="flex-1 overflow-y-auto px-2 space-y-1">
+                <template x-for="c in filteredClients" :key="c.uuid">
+                    <button @click="selectClient(c)"
+                            :class="activeClient && activeClient.uuid === c.uuid ? 'active' : ''"
+                            class="td-nav-item">
+                        <div class="td-tile bg-slate-700"><i class="fa-solid fa-building"></i></div>
+                        <span class="flex-1 text-left truncate" x-text="c.display_name"></span>
+                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-slate-400" x-text="c.counts.total"></span>
+                    </button>
+                </template>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 bg-black/20 border-t border-white/5 text-[11px] text-slate-400 flex items-center justify-between font-mono">
+                <span>Tổng: <strong class="text-slate-200" x-text="stats.total_clients"></strong> Khách</span>
+                <span><strong class="text-slate-200" x-text="stats.total_entries"></strong> Hạ tầng</span>
+            </div>
+        </aside>
+
+        <!-- CONTENT PANE (#content) -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-[#141418]">
+
+            <!-- Top Header Action Bar -->
+            <header class="h-14 border-b border-white/5 px-6 flex items-center justify-between flex-shrink-0 bg-[#191920]">
+                <!-- Search Box -->
+                <div class="flex items-center gap-3 flex-1 max-w-md">
+                    <div class="relative w-full">
+                        <input type="text" x-model="globalSearch" placeholder="Tìm IP, Server, Thiết bị, User, License..."
+                               class="w-full td-input text-xs py-1.5 pl-8">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <button @click="openPasswordGenModal()" class="td-btn-secondary flex items-center gap-1.5">
+                        <i class="fa-solid fa-key text-blue-400"></i>
+                        <span>Tạo Mật Khẩu</span>
+                    </button>
+                    <button @click="refreshAll()" class="td-btn-secondary p-2" title="Đồng bộ file từ server">
+                        <i class="fa-solid fa-rotate text-xs" :class="isRefreshing ? 'fa-spin' : ''"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Body (#pages) -->
+            <div class="flex-1 overflow-y-auto p-6 max-w-6xl mx-auto w-full">
+
+                <!-- ========================================== -->
+                <!-- VIEW 1: DASHBOARD TỔNG QUAN                -->
+                <!-- ========================================== -->
+                <div x-show="currentView === 'dashboard'" class="space-y-6">
+                    <!-- Page Head -->
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-xl font-bold text-white">Tổng Quan Hạ Tầng & Bản Quyền</h1>
+                            <p class="text-xs text-slate-400 mt-0.5">Giám sát toàn bộ thiết bị mạng, máy chủ, CSDL và bản quyền đa khách hàng</p>
+                        </div>
+                        <button @click="openCreateClientModal()" class="td-btn-primary flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Thêm Khách Hàng</span>
+                        </button>
+                    </div>
+
+                    <!-- 7 Infrastructure Category Metric Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                        <!-- Network -->
+                        <div class="td-card p-3 text-center">
+                            <div class="td-tile bg-blue-600 mx-auto mb-1.5"><i class="fa-solid fa-network-wired"></i></div>
+                            <div class="text-lg font-bold text-white" x-text="stats.network_count"></div>
+                            <div class="text-[10px] text-slate-400">Thiết Bị Mạng</div>
+                        </div>
+                        <!-- Server -->
+                        <div class="td-card p-3 text-center">
+                            <div class="td-tile bg-indigo-600 mx-auto mb-1.5"><i class="fa-solid fa-server"></i></div>
+                            <div class="text-lg font-bold text-white" x-text="stats.server_count"></div>
+                            <div class="text-[10px] text-slate-400">Máy Chủ & ESXi</div>
+                        </div>
+                        <!-- Admin -->
+                        <div class="td-card p-3 text-center">
+                            <div class="td-tile bg-rose-600 mx-auto mb-1.5"><i class="fa-solid fa-user-shield"></i></div>
+                            <div class="text-lg font-bold text-white" x-text="stats.admin_count"></div>
+                            <div class="text-[10px] text-slate-400">Quản Trị Miền</div>
+                        </div>
+                        <!-- Database -->
+                        <div class="td-card p-3 text-center">
+                            <div class="td-tile bg-emerald-600 mx-auto mb-1.5"><i class="fa-solid fa-database"></i></div>
+                            <div class="text-lg font-bold text-white" x-text="stats.database_count"></div>
+                            <div class="text-[10px] text-slate-400">Cơ Sở Dữ Liệu</div>
+                        </div>
+                        <!-- Web Apps -->
+                        <div class="td-card p-3 text-center">
+                            <div class="td-tile bg-cyan-600 mx-auto mb-1.5"><i class="fa-solid fa-globe"></i></div>
+                            <div class="text-lg font-bold text-white" x-text="stats.webapp_count"></div>
+                            <div class="text-[10px] text-slate-400">Web & Portal</div>
+                        </div>
+                        <!-- Licenses -->
+                        <div class="td-card p-3 text-center">
+                            <div class="td-tile bg-amber-600 mx-auto mb-1.5"><i class="fa-solid fa-key"></i></div>
+                            <div class="text-lg font-bold text-white" x-text="stats.license_count"></div>
+                            <div class="text-[10px] text-slate-400">Key Bản Quyền</div>
+                        </div>
+                        <!-- Certificates -->
+                        <div class="td-card p-3 text-center">
+                            <div class="td-tile bg-purple-600 mx-auto mb-1.5"><i class="fa-solid fa-certificate"></i></div>
+                            <div class="text-lg font-bold text-white" x-text="stats.certificate_count"></div>
+                            <div class="text-[10px] text-slate-400">SSL & Domain</div>
+                        </div>
+                    </div>
+
+                    <!-- Split Overview Cards -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Expired / Expiring Soon -->
+                        <div class="td-card p-4">
+                            <div class="flex items-center justify-between mb-3 border-b border-white/5 pb-2">
+                                <span class="font-bold text-xs text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-hourglass-end text-amber-400"></i>
+                                    <span>Bản Quyền & Chứng Thư Cần Gia Hạn</span>
+                                </span>
+                                <button @click="currentView = 'audit'" class="text-[11px] text-blue-400 hover:underline">Xem tất cả</button>
+                            </div>
+                            <div class="space-y-2">
+                                <template x-for="item in [...expiredList, ...expiringSoonList].slice(0, 5)" :key="item.uuid">
+                                    <div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] border border-white/5">
+                                        <div>
+                                            <div class="text-xs font-bold text-slate-200" x-text="item.title"></div>
+                                            <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                                <span class="text-blue-400 font-semibold" x-text="item.client_name"></span>
+                                                <span>•</span>
+                                                <span x-text="item.expiry_date"></span>
+                                            </div>
+                                        </div>
+                                        <span class="td-pill"
+                                              :class="item.is_expired ? 'bad' : 'warn'"
+                                              x-text="item.is_expired ? 'Quá hạn (' + item.days_left + ' ngày)' : 'Còn ' + item.days_left + ' ngày'"></span>
+                                    </div>
+                                </template>
+                                <div x-show="expiredList.length === 0 && expiringSoonList.length === 0" class="text-center py-6 text-xs text-slate-500">
+                                    Không có mục nào quá hạn.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Weak Passwords -->
+                        <div class="td-card p-4">
+                            <div class="flex items-center justify-between mb-3 border-b border-white/5 pb-2">
+                                <span class="font-bold text-xs text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-shield-virus text-rose-400"></i>
+                                    <span>Cảnh Báo Mật Khẩu Yếu / Mặc Định</span>
+                                </span>
+                                <button @click="currentView = 'audit'" class="text-[11px] text-blue-400 hover:underline">Xem tất cả</button>
+                            </div>
+                            <div class="space-y-2">
+                                <template x-for="item in weakList.slice(0, 5)" :key="item.uuid">
+                                    <div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] border border-white/5">
+                                        <div>
+                                            <div class="text-xs font-bold text-slate-200" x-text="item.title"></div>
+                                            <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                                <span class="text-blue-400 font-semibold" x-text="item.client_name"></span>
+                                                <span>• User: <strong class="text-slate-300 font-mono" x-text="item.username || 'admin'"></strong></span>
+                                            </div>
+                                        </div>
+                                        <span class="td-pill bad">Nguy Hiểm</span>
+                                    </div>
+                                </template>
+                                <div x-show="weakList.length === 0" class="text-center py-6 text-xs text-slate-500">
+                                    Tất cả mật khẩu đều đạt chuẩn an toàn.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 2: TRANG CHI TIẾT HẠ TẦNG KHÁCH HÀNG -->
+                <!-- ========================================== -->
+                <div x-show="currentView === 'client' && activeClient" class="space-y-5">
+                    <!-- Client Header Bar -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="td-tile bg-blue-600 w-9 h-9 text-sm"><i class="fa-solid fa-building"></i></div>
+                            <div>
+                                <h1 class="text-lg font-bold text-white" x-text="activeClient ? activeClient.display_name : ''"></h1>
+                                <p class="text-xs text-slate-400" x-text="activeClient && activeClient.notes ? activeClient.notes : 'Hạ tầng mạng, máy chủ và bản quyền hợp đồng'"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button @click="openCreateEntryModal(currentCategory ? currentCategory.type : 'network')" class="td-btn-primary flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                                <span>Thêm Tài Sản Mới</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TwinDesk Style Segmented Control (7 Categories) -->
+                    <div class="td-segmented w-full overflow-x-auto">
+                        <template x-for="cat in clientCategories" :key="cat.uuid">
+                            <button @click="currentCategory = cat"
+                                    :class="currentCategory && currentCategory.uuid === cat.uuid ? 'active' : ''"
+                                    class="td-segmented-btn flex-shrink-0">
+                                <div class="td-tile w-4 h-4 text-[9px]" :class="getTypeTileBg(cat.type)">
+                                    <i :class="getTypeIcon(cat.type)"></i>
+                                </div>
+                                <span x-text="cat.display_name"></span>
+                                <span class="text-[10px] opacity-75 font-mono" x-text="'(' + cat.entries.length + ')'"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <!-- Asset Items List (TwinDesk Card Rows) -->
+                    <div class="space-y-3">
+                        <template x-for="entry in filteredEntries" :key="entry.uuid">
+                            <div class="td-card p-4">
+                                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                                    <!-- Leading Icon & Info -->
+                                    <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                                        <div class="td-tile w-9 h-9 text-sm mt-0.5" :class="getTypeTileBg(currentCategory.type)">
+                                            <i :class="getTypeIcon(currentCategory.type)"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center gap-2.5">
+                                                <h3 class="text-sm font-bold text-white truncate" x-text="entry.title"></h3>
+                                                <!-- Expiry Status Pill -->
+                                                <span x-show="entry.is_expired" class="td-pill bad">Đã hết hạn</span>
+                                                <span x-show="entry.is_expiring_soon" class="td-pill warn" x-text="'Còn ' + entry.days_left + ' ngày'"></span>
+                                                <span x-show="entry.strength_level === 'CRITICAL'" class="td-pill bad">Pass Yếu</span>
+                                            </div>
+
+                                            <p x-show="entry.notes" class="text-xs text-slate-400 mt-1" x-text="entry.notes"></p>
+
+                                            <!-- Predefined & Custom Fields Grid -->
+                                            <div class="flex flex-wrap gap-1.5 mt-2.5" x-show="Object.keys(entry.custom_properties).length > 0">
+                                                <template x-for="(val, key) in entry.custom_properties" :key="key">
+                                                    <span class="td-tag flex items-center gap-1.5 text-slate-300">
+                                                        <span class="text-slate-500 font-sans" x-text="key + ':'"></span>
+                                                        <!-- Protected / Masked Field -->
+                                                        <span x-show="isSecretField(key)" class="font-bold text-blue-400"
+                                                              x-text="revealedKeys[entry.uuid + key] ? val : '••••••••••••'"></span>
+                                                        <span x-show="!isSecretField(key)" x-text="val"></span>
+                                                        
+                                                        <button x-show="isSecretField(key)" @click="toggleKeyReveal(entry.uuid + key)" class="text-slate-400 hover:text-white ml-0.5">
+                                                            <i :class="revealedKeys[entry.uuid + key] ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" class="text-[10px]"></i>
+                                                        </button>
+                                                        <button @click="copyToClipboard(val, key)" class="text-slate-400 hover:text-emerald-400 ml-0.5">
+                                                            <i class="fa-regular fa-copy text-[10px]"></i>
+                                                        </button>
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Credentials Action Buttons -->
+                                    <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                                        <!-- Username Box -->
+                                        <div x-show="entry.username && entry.username !== 'N/A'" class="td-tag flex items-center gap-1.5 text-xs py-1.5 px-2.5">
+                                            <i class="fa-regular fa-user text-slate-500"></i>
+                                            <span class="text-slate-200 max-w-[120px] truncate" x-text="entry.username"></span>
+                                            <button @click="copyToClipboard(entry.username, 'Tên đăng nhập')" class="text-slate-400 hover:text-emerald-400 ml-1">
+                                                <i class="fa-regular fa-copy"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- Password Box -->
+                                        <div x-show="entry.password && entry.password !== 'N/A'" class="td-tag flex items-center gap-1.5 text-xs py-1.5 px-2.5">
+                                            <i class="fa-solid fa-lock text-slate-500"></i>
+                                            <span class="text-slate-200" x-text="revealedPasswords[entry.uuid] ? entry.password : '••••••••••••'"></span>
+                                            <button @click="togglePasswordReveal(entry.uuid)" class="text-slate-400 hover:text-white ml-1">
+                                                <i :class="revealedPasswords[entry.uuid] ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+                                            </button>
+                                            <button @click="copyToClipboard(entry.password, 'Mật khẩu')" class="text-slate-400 hover:text-emerald-400 ml-1">
+                                                <i class="fa-regular fa-copy"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- Open URL -->
+                                        <a x-show="entry.url" :href="entry.url" target="_blank" class="td-btn-secondary p-2" title="Mở đường dẫn / kết nối">
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+
+                                        <!-- Edit -->
+                                        <button @click="openEditEntryModal(entry)" class="td-btn-secondary p-2" title="Chỉnh sửa">
+                                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                        </button>
+
+                                        <!-- Delete -->
+                                        <button @click="confirmDeleteEntry(entry)" class="td-btn-secondary p-2 text-rose-400 hover:border-rose-500/40" title="Xóa">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Empty State -->
+                        <div x-show="filteredEntries.length === 0" class="td-card p-12 text-center">
+                            <i class="fa-solid fa-folder-open text-3xl text-slate-600 mb-2 block"></i>
+                            <div class="text-xs font-bold text-slate-300">Chưa có bản ghi nào trong nhóm này</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Bấm nút "+ Thêm Tài Sản Mới" ở góc phải để tạo thiết bị hoặc tài khoản đầu tiên</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 3: TRUNG TÂM CẢNH BÁO AN TOÀN (AUDIT) -->
+                <!-- ========================================== -->
+                <div x-show="currentView === 'audit'" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h1 class="text-xl font-bold text-white">Kiểm Toán An Toàn & Hạn Dùng</h1>
+                            <p class="text-xs text-slate-400 mt-0.5">Tự động phát hiện các mật khẩu yếu và các bản quyền, chứng thư sắp hết hạn trong 30 ngày</p>
+                        </div>
+                    </div>
+
+                    <!-- Filter Switchers -->
+                    <div class="td-segmented">
+                        <button @click="auditTab = 'all'" :class="auditTab === 'all' ? 'active' : ''" class="td-segmented-btn">
+                            Tất Cả (<span x-text="expiredList.length + expiringSoonList.length + weakList.length"></span>)
+                        </button>
+                        <button @click="auditTab = 'expired'" :class="auditTab === 'expired' ? 'active' : ''" class="td-segmented-btn">
+                            Đã Quá Hạn (<span x-text="expiredList.length"></span>)
+                        </button>
+                        <button @click="auditTab = 'expiring'" :class="auditTab === 'expiring' ? 'active' : ''" class="td-segmented-btn">
+                            Sắp Hết Hạn (<span x-text="expiringSoonList.length"></span>)
+                        </button>
+                        <button @click="auditTab = 'weak'" :class="auditTab === 'weak' ? 'active' : ''" class="td-segmented-btn">
+                            Mật Khẩu Yếu (<span x-text="weakList.length"></span>)
+                        </button>
+                    </div>
+
+                    <!-- Audit Table Card -->
+                    <div class="td-card overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-black/30 text-slate-400 uppercase tracking-wider border-b border-white/5 font-semibold">
+                                <tr>
+                                    <th class="p-3">Thiết Bị / Bản Quyền</th>
+                                    <th class="p-3">Khách Hàng</th>
+                                    <th class="p-3">Loại Cảnh Báo</th>
+                                    <th class="p-3">Chi Tiết</th>
+                                    <th class="p-3 text-right">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-slate-300">
+                                <template x-for="item in filteredAuditList" :key="item.uuid">
+                                    <tr class="hover:bg-white/[0.02] transition-colors">
+                                        <td class="p-3">
+                                            <div class="font-bold text-white text-xs" x-text="item.title"></div>
+                                            <div class="text-[11px] text-slate-500 font-mono" x-text="item.username || 'N/A'"></div>
+                                        </td>
+                                        <td class="p-3 font-semibold text-blue-400" x-text="item.client_name"></td>
+                                        <td class="p-3">
+                                            <span x-show="item.is_expired" class="td-pill bad">Đã Hết Hạn</span>
+                                            <span x-show="item.is_expiring_soon" class="td-pill warn">Sắp Hết Hạn</span>
+                                            <span x-show="item.strength_level === 'CRITICAL' || item.strength_level === 'WEAK'" class="td-pill bad">Pass Yếu</span>
+                                        </td>
+                                        <td class="p-3 text-slate-400">
+                                            <span x-show="item.is_expired" x-text="'Hết hạn: ' + item.expiry_date + ' (' + item.days_left + ' ngày trước)'"></span>
+                                            <span x-show="item.is_expiring_soon" x-text="'Hết hạn: ' + item.expiry_date + ' (còn ' + item.days_left + ' ngày)'"></span>
+                                            <span x-show="item.strength_level === 'CRITICAL' || item.strength_level === 'WEAK'" x-text="item.strength_reason"></span>
+                                        </td>
+                                        <td class="p-3 text-right">
+                                            <button @click="openEditEntryModal(item)" class="td-btn-primary py-1 px-3 text-xs">
+                                                Cập Nhật
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: THÊM KHÁCH HÀNG MỚI                                          -->
+    <!-- ===================================================================== -->
+    <div x-show="showCreateClientModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak>
+        <div class="td-card p-6 w-full max-w-md shadow-2xl relative">
+            <h2 class="text-sm font-bold text-white mb-1">Thêm Khách Hàng / Đơn Vị Mới</h2>
+            <p class="text-xs text-slate-400 mb-4">Hệ thống sẽ tự động khởi tạo 7 phân loại hạ tầng chuyên sâu</p>
+
+            <form @submit.prevent="submitCreateClient" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Tên Doanh Nghiệp / Khách Hàng *</label>
+                    <input type="text" x-model="newClientForm.name" placeholder="VD: Tập đoàn SunGroup, Ngân hàng ACB..."
+                           class="w-full td-input" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ghi Chú Hợp Đồng / Địa Chỉ Phòng Máy</label>
+                    <textarea x-model="newClientForm.notes" rows="2" placeholder="Số hợp đồng, đầu mối IT phụ trách..."
+                              class="w-full td-input"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/5">
+                    <button type="button" @click="showCreateClientModal = false" class="td-btn-secondary">Hủy</button>
+                    <button type="submit" class="td-btn-primary">Tạo Khách Hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: THÊM / CHỈNH SỬA TÀI SẢN & HẠ TẦNG (VỚI CÁC TRƯỜNG CHUYÊN BIỆT)-->
+    <!-- ===================================================================== -->
+    <div x-show="showEntryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak>
+        <div class="td-card p-6 w-full max-w-2xl shadow-2xl relative max-h-[90vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-white/5">
+                <div>
+                    <h2 class="text-base font-bold text-white" x-text="isEditingEntry ? 'Chỉnh Sửa Tài Sản Hạ Tầng' : 'Thêm Bản Ghi Hạ Tầng Mới'"></h2>
+                    <p class="text-xs text-slate-400" x-text="'Thuộc danh mục: ' + (currentCategory ? currentCategory.display_name : '')"></p>
+                </div>
+                <button @click="showEntryModal = false" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <form @submit.prevent="submitEntryForm" class="space-y-4 overflow-y-auto flex-1 pr-1 py-3">
+                <!-- Row 1: Asset Type Selector (if adding new) -->
+                <div x-show="!isEditingEntry">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Loại Tài Sản Hạ Tầng (Chọn mẫu trường tự động)</label>
+                    <select x-model="selectedAssetType" @change="applyAssetTypeTemplate(selectedAssetType)" class="w-full td-input text-xs">
+                        <option value="network">🌐 Thiết Bị Mạng (Router, Switch, Firewall, WiFi)</option>
+                        <option value="server">🖥️ Máy Chủ & Ảo Hóa (ESXi, iDRAC/iLO, VM, OS)</option>
+                        <option value="admin">👑 Quản Trị Hệ Thống (Domain Admin, Root, Cloud)</option>
+                        <option value="database">🗄️ Cơ Sở Dữ Liệu (SQL Server, Oracle, PostgreSQL)</option>
+                        <option value="webapp">🌍 Dịch Vụ Web & App (ERP, HRM, CRM, Portal)</option>
+                        <option value="license">🔑 Key Bản Quyền Phần Mềm (CALs, Cores, Seats)</option>
+                        <option value="certificate">📜 Chứng Thư Số & SSL (SSL Wildcard, Domain DNS)</option>
+                    </select>
+                </div>
+
+                <!-- Row 2: Title -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Tên Thiết Bị / Dịch Vụ / Bản Quyền *</label>
+                    <input type="text" x-model="entryForm.title" placeholder="VD: Firewall FortiGate 100F, Oracle 19c ERP..."
+                           class="w-full td-input" required>
+                </div>
+
+                <!-- Row 3: Credentials (Username & Password) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tài Khoản (Username)</label>
+                        <input type="text" x-model="entryForm.username" placeholder="admin, root, sa..."
+                               class="w-full td-input font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Mật Khẩu</label>
+                        <div class="relative">
+                            <input type="text" x-model="entryForm.password" placeholder="••••••••••••"
+                                   class="w-full td-input font-mono pr-9">
+                            <button type="button" @click="generateIntoForm()" class="absolute right-2 top-1/2 -translate-y-1/2 text-blue-400 hover:text-white p-1" title="Tạo mật khẩu ngẫu nhiên">
+                                <i class="fa-solid fa-dice text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4: URL / IP -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Địa Chỉ Kết Nối / URL / Host IP</label>
+                    <input type="text" x-model="entryForm.url" placeholder="https://192.168.1.1:8443 hoặc ssh://10.0.0.1"
+                           class="w-full td-input font-mono">
+                </div>
+
+                <!-- Row 5: Expiration Date -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ngày Hết Hạn Bản Quyền / Chu Kỳ Đổi Pass (Cảnh Báo Hết Hạn)</label>
+                    <input type="date" x-model="entryForm.expiry_date" class="w-full td-input">
+                </div>
+
+                <!-- Row 6: Dynamic Custom Fields (Các Trường Tiêu Chuẩn Riêng & Tùy Biến) -->
+                <div class="pt-2 border-t border-white/5">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-white">Các Trường Thuộc Tính Riêng & Custom Fields</span>
+                            <p class="text-[10px] text-slate-400">Tùy biến các thông số hạ tầng (IP, Port, License Key, PO, Model,...)</p>
+                        </div>
+                        <button type="button" @click="addCustomPropertyField()" class="text-xs text-blue-400 hover:underline font-semibold">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Thêm Trường
+                        </button>
+                    </div>
+
+                    <div class="space-y-2">
+                        <template x-for="(prop, index) in customPropList" :key="index">
+                            <div class="flex items-center gap-2">
+                                <input type="text" x-model="prop.key" placeholder="Tên trường (VD: IP_Address, License_Key)"
+                                       class="w-1/3 td-input text-xs py-1.5 font-sans">
+                                <input type="text" x-model="prop.value" placeholder="Giá trị (VD: 192.168.1.1, XXXXX-XXXXX)"
+                                       class="flex-1 td-input text-xs py-1.5 font-mono">
+                                <button type="button" @click="removeCustomPropertyField(index)" class="text-slate-500 hover:text-rose-400 p-1" title="Xóa trường này">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Row 7: Notes -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ghi Chú Vị Trí / Cấu Hình / Đầu Mối Kỹ Thuật</label>
+                    <textarea x-model="entryForm.notes" rows="2" placeholder="Vị trí tủ rack, lưu ý cấu hình..."
+                              class="w-full td-input"></textarea>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/5">
+                    <button type="button" @click="showEntryModal = false" class="td-btn-secondary">Hủy</button>
+                    <button type="submit" class="td-btn-primary">
+                        <span x-text="isEditingEntry ? 'Lưu Cập Nhật' : 'Lưu Vào KDBX'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: TRÌNH TẠO MẬT KHẨU AN TOÀN                                   -->
+    <!-- ===================================================================== -->
+    <div x-show="showPasswordGenModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak>
+        <div class="td-card p-6 w-full max-w-sm shadow-2xl relative text-center">
+            <h2 class="text-sm font-bold text-white mb-1">Trình Tạo Mật Khẩu Mạnh</h2>
+            <p class="text-xs text-slate-400 mb-3">Mật mã ngẫu nhiên chuẩn an toàn</p>
+
+            <div class="p-3 bg-black/40 border border-white/10 rounded-xl mb-3">
+                <div class="text-sm font-mono font-bold text-emerald-400 tracking-wider break-all select-all" x-text="generatedPassword"></div>
+                <div class="text-[11px] text-slate-400 mt-1">
+                    Độ mạnh: <strong class="text-emerald-400 font-semibold" x-text="generatedEntropy + ' bits (Rất An Toàn)'"></strong>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-left">
+                <div>
+                    <div class="flex justify-between text-xs text-slate-300 mb-1">
+                        <span>Độ dài ký tự:</span>
+                        <span class="font-bold text-blue-400 font-mono" x-text="genLength"></span>
+                    </div>
+                    <input type="range" min="12" max="40" x-model="genLength" @input="fetchGeneratedPassword()" class="w-full accent-blue-500">
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-300">
+                    <span>Ký tự đặc biệt (!@#$%^&*)</span>
+                    <input type="checkbox" x-model="genSpecial" @change="fetchGeneratedPassword()" class="w-4 h-4 accent-blue-600 rounded">
+                </div>
+
+                <div class="flex items-center gap-2 pt-2 border-t border-white/5">
+                    <button type="button" @click="fetchGeneratedPassword()" class="flex-1 td-btn-secondary">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Tạo Mới
+                    </button>
+                    <button type="button" @click="copyToClipboard(generatedPassword, 'Mật khẩu ngẫu nhiên'); showPasswordGenModal = false;" class="flex-1 td-btn-primary">
+                        <i class="fa-regular fa-copy mr-1"></i> Sao Chép
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APP LOGIC (ALPINE.JS)                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        function passDeskApp() {
+            return {
+                isUnlocked: false,
+                isUnlocking: false,
+                unlockPassword: '',
+                showUnlockPassword: false,
+                isRefreshing: false,
+
+                currentView: 'dashboard',
+                stats: {
+                    total_clients: 0,
+                    total_entries: 0,
+                    network_count: 0,
+                    server_count: 0,
+                    admin_count: 0,
+                    database_count: 0,
+                    webapp_count: 0,
+                    license_count: 0,
+                    certificate_count: 0,
+                    expired_count: 0,
+                    expiring_soon_count: 0,
+                    weak_count: 0
+                },
+
+                clients: [],
+                searchClientQuery: '',
+                globalSearch: '',
+                activeClient: null,
+                clientCategories: [],
+                currentCategory: null,
+
+                expiredList: [],
+                expiringSoonList: [],
+                weakList: [],
+                auditTab: 'all',
+
+                revealedPasswords: {},
+                revealedKeys: {},
+
+                showCreateClientModal: false,
+                newClientForm: { name: '', notes: '' },
+
+                showEntryModal: false,
+                isEditingEntry: false,
+                editingEntryUuid: null,
+                selectedAssetType: 'network',
+                entryForm: {
+                    title: '',
+                    username: '',
+                    password: '',
+                    url: '',
+                    notes: '',
+                    expiry_date: '',
+                    tags: []
+                },
+                customPropList: [],
+
+                showPasswordGenModal: false,
+                generatedPassword: '',
+                generatedEntropy: 0,
+                genLength: 20,
+                genSpecial: true,
+
+                toasts: [],
+
+                // Template presets for each infrastructure type
+                typePresets: {
+                    network: [
+                        { key: 'IP_Address', value: '192.168.1.1' },
+                        { key: 'Management_Port', value: '443' },
+                        { key: 'Protocol', value: 'HTTPS / SSH' },
+                        { key: 'Enable_Secret', value: '' },
+                        { key: 'Rack_Location', value: 'Tủ Server A - U10' }
+                    ],
+                    server: [
+                        { key: 'iDRAC_IP', value: '192.168.10.50' },
+                        { key: 'Server_Model', value: 'Dell PowerEdge R740' },
+                        { key: 'OS_Version', value: 'VMware ESXi 8.0' },
+                        { key: 'Service_Tag', value: '' },
+                        { key: 'RAM_CPU_Specs', value: '256GB RAM, 32 Cores' }
+                    ],
+                    admin: [
+                        { key: 'Domain_Realm', value: 'CORP.LOCAL' },
+                        { key: 'MFA_Method', value: 'Microsoft Authenticator' },
+                        { key: 'Change_Cycle_Days', value: '90' }
+                    ],
+                    database: [
+                        { key: 'Host_IP', value: '192.168.10.70' },
+                        { key: 'Port', value: '1521' },
+                        { key: 'SID_DBName', value: 'ORCLPROD' },
+                        { key: 'DB_Engine', value: 'Oracle 19c' }
+                    ],
+                    webapp: [
+                        { key: 'Environment', value: 'Production' },
+                        { key: 'App_Role', value: 'HRM / ERP Core' },
+                        { key: 'Tech_Lead', value: 'it-admin@company.vn' }
+                    ],
+                    license: [
+                        { key: 'License_Key', value: '' },
+                        { key: 'Quantity_Seats', value: '50 Users / 16 Cores' },
+                        { key: 'PO_Contract', value: 'PO-2026-001' },
+                        { key: 'Partner_Vendor', value: 'CMC / FPT / Viettel' }
+                    ],
+                    certificate: [
+                        { key: 'Domain_Covered', value: '*.company.vn' },
+                        { key: 'Issuer_CA', value: 'DigiCert Wildcard SSL' },
+                        { key: 'DNS_Registrar', value: 'Cloudflare' }
+                    ]
+                },
+
+                get filteredClients() {
+                    if (!this.searchClientQuery) return this.clients;
+                    const q = this.searchClientQuery.toLowerCase();
+                    return this.clients.filter(c => c.display_name.toLowerCase().includes(q));
+                },
+
+                get filteredEntries() {
+                    if (!this.currentCategory) return [];
+                    let list = this.currentCategory.entries;
+                    if (this.globalSearch) {
+                        const q = this.globalSearch.toLowerCase();
+                        list = list.filter(e =>
+                            e.title.toLowerCase().includes(q) ||
+                            e.username.toLowerCase().includes(q) ||
+                            e.url.toLowerCase().includes(q) ||
+                            Object.values(e.custom_properties).some(v => String(v).toLowerCase().includes(q))
+                        );
+                    }
+                    return list;
+                },
+
+                get filteredAuditList() {
+                    let list = [];
+                    if (this.auditTab === 'all') {
+                        list = [...this.expiredList, ...this.expiringSoonList, ...this.weakList];
+                    } else if (this.auditTab === 'expired') {
+                        list = this.expiredList;
+                    } else if (this.auditTab === 'expiring') {
+                        list = this.expiringSoonList;
+                    } else if (this.auditTab === 'weak') {
+                        list = this.weakList;
+                    }
+                    return list;
+                },
+
+                async initApp() {
+                    try {
+                        const res = await fetch('/api/status');
+                        const data = await res.json();
+                        if (data.is_unlocked) {
+                            this.isUnlocked = true;
+                            await this.refreshAll();
+                        }
+                    } catch (e) {
+                        console.error('Init error', e);
+                    }
+                },
+
+                async unlockVault() {
+                    this.isUnlocking = true;
+                    try {
+                        const res = await fetch('/api/unlock', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ password: this.unlockPassword })
+                        });
+                        const data = await res.json();
+                        if (res.ok) {
+                            this.isUnlocked = true;
+                            this.notify('Mở khóa kho dữ liệu thành công!', 'success', 'fa-solid fa-lock-open');
+                            await this.refreshAll();
+                        } else {
+                            this.notify(data.detail || 'Mật khẩu không chính xác', 'error', 'fa-solid fa-circle-exclamation');
+                        }
+                    } catch (e) {
+                        this.notify('Lỗi kết nối máy chủ', 'error', 'fa-solid fa-triangle-exclamation');
+                    } finally {
+                        this.isUnlocking = false;
+                    }
+                },
+
+                async lockVault() {
+                    await fetch('/api/lock', { method: 'POST' });
+                    this.isUnlocked = false;
+                    this.unlockPassword = '';
+                    this.notify('Đã khóa an toàn', 'info', 'fa-solid fa-shield-halved');
+                },
+
+                async refreshAll() {
+                    this.isRefreshing = true;
+                    try {
+                        const dashRes = await fetch('/api/dashboard');
+                        if (dashRes.ok) {
+                            const d = await dashRes.json();
+                            this.stats = d.stats;
+                            this.expiredList = d.expired_items;
+                            this.expiringSoonList = d.expiring_soon_items;
+                            this.weakList = d.weak_items;
+                        }
+
+                        const clientRes = await fetch('/api/clients');
+                        if (clientRes.ok) {
+                            this.clients = await clientRes.json();
+                            if (this.activeClient) {
+                                const updated = this.clients.find(c => c.uuid === this.activeClient.uuid);
+                                if (updated) await this.selectClient(updated);
+                            }
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    } finally {
+                        this.isRefreshing = false;
+                    }
+                },
+
+                async selectClient(c) {
+                    this.activeClient = c;
+                    this.currentView = 'client';
+                    const res = await fetch(`/api/clients/${c.uuid}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        this.clientCategories = data.categories;
+                        this.currentCategory = this.clientCategories[0] || null;
+                    }
+                },
+
+                getTypeIcon(type) {
+                    switch (type) {
+                        case 'network': return 'fa-solid fa-network-wired';
+                        case 'server': return 'fa-solid fa-server';
+                        case 'admin': return 'fa-solid fa-user-shield';
+                        case 'database': return 'fa-solid fa-database';
+                        case 'webapp': return 'fa-solid fa-globe';
+                        case 'license': return 'fa-solid fa-key';
+                        case 'certificate': return 'fa-solid fa-certificate';
+                        default: return 'fa-solid fa-box';
+                    }
+                },
+
+                getTypeTileBg(type) {
+                    switch (type) {
+                        case 'network': return 'bg-blue-600';
+                        case 'server': return 'bg-indigo-600';
+                        case 'admin': return 'bg-rose-600';
+                        case 'database': return 'bg-emerald-600';
+                        case 'webapp': return 'bg-cyan-600';
+                        case 'license': return 'bg-amber-600';
+                        case 'certificate': return 'bg-purple-600';
+                        default: return 'bg-slate-700';
+                    }
+                },
+
+                isSecretField(key) {
+                    const lk = key.toLowerCase();
+                    return lk.includes('key') || lk.includes('secret') || lk.includes('password') || lk.includes('token') || lk.includes('private');
+                },
+
+                togglePasswordReveal(uuid) {
+                    this.revealedPasswords[uuid] = !this.revealedPasswords[uuid];
+                },
+
+                toggleKeyReveal(keyId) {
+                    this.revealedKeys[keyId] = !this.revealedKeys[keyId];
+                },
+
+                copyToClipboard(text, label) {
+                    if (!text) return;
+                    navigator.clipboard.writeText(text);
+                    this.notify(`Đã chép ${label} vào Clipboard!`, 'success', 'fa-regular fa-circle-check');
+                },
+
+                notify(message, type = 'info', icon = 'fa-solid fa-info-circle') {
+                    const id = Date.now();
+                    this.toasts.push({ id, message, type, icon });
+                    setTimeout(() => {
+                        this.toasts = this.toasts.filter(t => t.id !== id);
+                    }, 3000);
+                },
+
+                openCreateClientModal() {
+                    this.newClientForm = { name: '', notes: '' };
+                    this.showCreateClientModal = true;
+                },
+
+                async submitCreateClient() {
+                    const res = await fetch('/api/clients', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(this.newClientForm)
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        this.showCreateClientModal = false;
+                        this.notify('Đã thêm khách hàng mới!', 'success', 'fa-solid fa-check');
+                        await this.refreshAll();
+                    } else {
+                        this.notify(data.detail || 'Lỗi khi tạo', 'error', 'fa-solid fa-xmark');
+                    }
+                },
+
+                openCreateEntryModal(suggestedType = 'network') {
+                    this.isEditingEntry = false;
+                    this.editingEntryUuid = null;
+                    this.selectedAssetType = suggestedType;
+                    this.entryForm = {
+                        title: '',
+                        username: '',
+                        password: '',
+                        url: '',
+                        notes: '',
+                        expiry_date: '',
+                        tags: []
+                    };
+                    this.applyAssetTypeTemplate(suggestedType);
+                    this.showEntryModal = true;
+                },
+
+                applyAssetTypeTemplate(type) {
+                    if (this.typePresets[type]) {
+                        this.customPropList = JSON.parse(JSON.stringify(this.typePresets[type]));
+                    } else {
+                        this.customPropList = [];
+                    }
+                },
+
+                openEditEntryModal(entry) {
+                    this.isEditingEntry = true;
+                    this.editingEntryUuid = entry.uuid;
+                    this.entryForm = {
+                        title: entry.title,
+                        username: entry.username,
+                        password: entry.password,
+                        url: entry.url,
+                        notes: entry.notes,
+                        expiry_date: entry.expiry_date || '',
+                        tags: entry.tags || []
+                    };
+                    this.customPropList = Object.entries(entry.custom_properties || {}).map(([k, v]) => ({ key: k, value: v }));
+                    this.showEntryModal = true;
+                },
+
+                addCustomPropertyField() {
+                    this.customPropList.push({ key: '', value: '' });
+                },
+
+                removeCustomPropertyField(index) {
+                    this.customPropList.splice(index, 1);
+                },
+
+                async generateIntoForm() {
+                    const res = await fetch('/api/generate-password');
+                    const d = await res.json();
+                    this.entryForm.password = d.password;
+                    this.notify('Đã tạo mật khẩu ngẫu nhiên an toàn!', 'info', 'fa-solid fa-dice');
+                },
+
+                async submitEntryForm() {
+                    const props = {};
+                    this.customPropList.forEach(p => {
+                        if (p.key && p.key.trim()) props[p.key.trim()] = p.value || '';
+                    });
+
+                    const payload = {
+                        title: this.entryForm.title,
+                        username: this.entryForm.username,
+                        password: this.entryForm.password,
+                        url: this.entryForm.url,
+                        notes: this.entryForm.notes,
+                        expiry_date: this.entryForm.expiry_date || null,
+                        tags: this.entryForm.tags,
+                        custom_properties: props
+                    };
+
+                    let res;
+                    if (this.isEditingEntry) {
+                        res = await fetch(`/api/entries/${this.editingEntryUuid}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                    } else {
+                        // Tìm nhóm tương ứng với selectedAssetType hoặc category hiện tại
+                        let targetCategory = this.clientCategories.find(c => c.type === this.selectedAssetType);
+                        if (!targetCategory) targetCategory = this.currentCategory || this.clientCategories[0];
+
+                        payload.group_uuid = targetCategory.uuid;
+                        res = await fetch('/api/entries', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                    }
+
+                    if (res.ok) {
+                        this.showEntryModal = false;
+                        this.notify('Đã lưu vào KDBX!', 'success', 'fa-solid fa-cloud-arrow-up');
+                        await this.refreshAll();
+                    } else {
+                        const d = await res.json();
+                        this.notify(d.detail || 'Lỗi khi lưu', 'error', 'fa-solid fa-triangle-exclamation');
+                    }
+                },
+
+                async confirmDeleteEntry(entry) {
+                    if (!confirm(`Bạn có chắc muốn xóa bản ghi "${entry.title}"?`)) return;
+                    const res = await fetch(`/api/entries/${entry.uuid}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        this.notify('Đã xóa bản ghi thành công', 'info', 'fa-solid fa-trash-can');
+                        await this.refreshAll();
+                    }
+                },
+
+                async openPasswordGenModal() {
+                    this.showPasswordGenModal = true;
+                    await this.fetchGeneratedPassword();
+                },
+
+                async fetchGeneratedPassword() {
+                    const res = await fetch(`/api/generate-password?length=${this.genLength}&special=${this.genSpecial}`, { method: 'POST' });
+                    const d = await res.json();
+                    this.generatedPassword = d.password;
+                    this.generatedEntropy = d.entropy;
+                }
+            };
+        }
+    </script>
+</body>
+</html>

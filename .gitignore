@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+desktop_error.log
+.venv/
+env/
+dist/
+build/
+*.spec
+.vscode/
+.idea/
+*.kdbx.lock
+agency-agents/
+tools/
