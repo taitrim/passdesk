@@ -1,0 +1,9 @@
+{
+  "auto_lock_minutes": 15,
+  "enforce_strong_password": true,
+  "keyfile_enabled": false,
+  "keyfile_path": "",
+  "auto_snapshot_enabled": true,
+  "max_snapshot_retention": 30,
+  "secondary_backup_path": ""
+}

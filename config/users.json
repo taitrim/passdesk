@@ -1,38 +1,75 @@
-[
-  {
-    "username": "admin",
-    "full_name": "Quản Trị Viên Tối Cao",
-    "password_hash": "Admin@Company2026!",
-    "role": "admin",
-    "role_label": "Super Admin (Toàn Quyền)",
-    "allowed_clients": ["*"],
-    "can_view_secrets": true,
-    "can_edit": true,
-    "can_manage_users": true,
-    "created_at": "2026-01-01"
+{
+  "_security_seal": {
+    "version": "2.0-DPAPI-HMAC",
+    "algorithm": "HMAC-SHA256 + Windows-DPAPI",
+    "signed_at": "2026-11-22T19:58:36.334000",
+    "signature": "9f0a4168e27e20e3fa8aaa8818264d7ef17d20faab161726d7463fe3cd27494c",
+    "dpapi_machine_token": null,
+    "warning": "CẢNH BÁO AN NINH: Tệp cấu hình này được niêm phong bằng chữ ký số HMAC-SHA256 và ràng buộc máy tính doanh nghiệp bằng Windows DPAPI. Mọi hành vi chỉnh sửa thủ công ngoài ứng dụng hoặc sao chép sang máy khác sẽ bị từ chối truy cập."
   },
-  {
-    "username": "kythuat_ha_tang",
-    "full_name": "Kỹ Thuật Viên Vận Hành",
-    "password_hash": "Tech@2026!",
-    "role": "operator",
-    "role_label": "IT Operator (Vận Hành)",
-    "allowed_clients": ["*"],
-    "can_view_secrets": true,
-    "can_edit": true,
-    "can_manage_users": false,
-    "created_at": "2026-02-15"
-  },
-  {
-    "username": "kiem_toan_vien",
-    "full_name": "Kiểm Toán An Toàn & Độc Lập",
-    "password_hash": "Audit@2026!",
-    "role": "readonly",
-    "role_label": "Auditor (Chỉ Xem - Ẩn Pass)",
-    "allowed_clients": ["*"],
-    "can_view_secrets": false,
-    "can_edit": false,
-    "can_manage_users": false,
-    "created_at": "2026-03-01"
-  }
-]
+  "users": [
+    {
+      "username": "admin",
+      "full_name": "Quản Trị Viên Tối Cao",
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$Bqk8X0yHZaiRqCHPtYqi2Q$J/Burog8JxrR2ktHszYW9eMw9N6XvKDDCyaF28TYUx4",
+      "role": "admin",
+      "role_label": "Super Admin (Toàn Quyền)",
+      "allowed_clients": [
+        "*"
+      ],
+      "can_view_secrets": true,
+      "can_edit": true,
+      "can_manage_users": true,
+      "created_at": "2026-01-01",
+      "password_changed_at": "2026-11-22T15:21:57.843890",
+      "must_change_password": false,
+      "key_envelope": {
+        "salt": "5f47979278eabe3d4d40396932aff18a",
+        "nonce": "5b076a23357b5f4e76af6623",
+        "ciphertext": "f7fc3658a7bdc316a24c9c2fdc8e4db964c46c909250276e9c1e67a1a253df3e4983"
+      }
+    },
+    {
+      "username": "kythuat_ha_tang",
+      "full_name": "Kỹ Thuật Viên Vận Hành",
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$ytlJMp1G6AiF0SOnhucB/w$4VxQv7oOlXxOpVIlMbbeEmUt80p0WYBY1eOEtDnSm7A",
+      "role": "operator",
+      "role_label": "IT Operator (Vận Hành)",
+      "allowed_clients": [
+        "*"
+      ],
+      "can_view_secrets": true,
+      "can_edit": true,
+      "can_manage_users": false,
+      "created_at": "2026-02-15",
+      "password_changed_at": "2026-11-22T15:21:57.843890",
+      "must_change_password": false,
+      "key_envelope": {
+        "salt": "1eded8457b1e12fa3ed6deda279b5a1e",
+        "nonce": "5f0639ee61037644a3008786",
+        "ciphertext": "4354132b78f64d45dbe5724e22a73221210587e4b1189001def37cd6a5630e40a624"
+      }
+    },
+    {
+      "username": "kiem_toan_vien",
+      "full_name": "Kiểm Toán An Toàn & Độc Lập",
+      "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$MBwolka8UjsOhAk5Ab0PUg$a9ltHPorW6gC0s2YswX0CH4WUwjohkJuaUR/46dJfSs",
+      "role": "readonly",
+      "role_label": "Auditor (Chỉ Xem - Ẩn Pass)",
+      "allowed_clients": [
+        "*"
+      ],
+      "can_view_secrets": false,
+      "can_edit": false,
+      "can_manage_users": false,
+      "created_at": "2026-03-01",
+      "password_changed_at": "2026-11-22T15:21:57.843890",
+      "must_change_password": false,
+      "key_envelope": {
+        "salt": "338f5c05487a782ac5d56be36fcdb4e6",
+        "nonce": "f60cda77368e6b0c321d9ebe",
+        "ciphertext": "d023c0d39a0af52e462b0266727b2538d9152db4d57c216c449ffff94b6dd188ac1b"
+      }
+    }
+  ]
+}

@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+import os
+import sys
+import json
+import argparse
+from datetime import datetime, timedelta, timezone
+from pykeepass import create_database
+
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config', 'asset_schemas.json')
+try:
+    with open(CONFIG_PATH, 'r', encoding='utf-8') as _cf:
+        DEFAULT_SCHEMAS_DICT = json.load(_cf)
+except Exception:
+    DEFAULT_SCHEMAS_DICT = {}
+
 """
 Enterprise Password & IT Infrastructure Vault Generator
 Tạo cơ sở dữ liệu mẫu chuẩn KeePass KDBX (.kdbx) cho mô hình Hạ Tầng & Mật Khẩu Doanh Nghiệp Đa Khách Hàng.
@@ -12,11 +26,6 @@ Tạo cơ sở dữ liệu mẫu chuẩn KeePass KDBX (.kdbx) cho mô hình Hạ
 7. Chứng Thư Số & Tên Miền (SSL & Domains: Wildcard SSL, DNS Registrar)
 """
 
-import os
-import sys
-import argparse
-from datetime import datetime, timedelta, timezone
-from pykeepass import create_database
 
 def build_vault(output_path: str, master_password: str):
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
@@ -173,6 +182,78 @@ def build_vault(output_path: str, master_password: str):
     e9.set_custom_property("Domain_Covered", "*.hoabinhcorp.vn", protect=False)
     e9.set_custom_property("Issuer", "DigiCert SHA2 Extended Validation CA", protect=False)
     e9.set_custom_property("Renewal_Contact", "contact@digicert.com", protect=False)
+
+    
+    # 8. Tài Khoản & Cấu Hình VPN
+    g_vpn = kp.add_group(grp_c1, "08_Tai_Khoan_VPN", notes="Tài khoản SSL-VPN, WireGuard, OpenVPN, IPsec, Tailscale Remote Access")
+    ev1 = kp.add_entry(
+        g_vpn,
+        title="SSL-VPN Fortinet - Kỹ Sư Trưởng IT",
+        username="hoabinh_vpn_lead",
+        password="fG!Vpn@Sec2026_TrgIT",
+        url="https://vpn.hoabinhcorp.vn:10443",
+        notes="Tài khoản SSL-VPN phân quyền Full-Tunnel quản trị hạ tầng từ xa, bảo vệ bằng FortiToken Mobile",
+        tags=["vpn", "ssl-vpn", "fortinet", "forticlient"]
+    )
+    ev1.set_custom_property("vpn_type", "SSL-VPN (Fortinet / Cisco / Palo Alto / Sophos)", protect=False)
+    ev1.set_custom_property("vpn_client_app", "FortiClient VPN (Fortinet)", protect=False)
+    ev1.set_custom_property("gateway_url", "https://vpn.hoabinhcorp.vn:10443", protect=False)
+    ev1.set_custom_property("tunnel_group_realm", "/it-admins", protect=False)
+    ev1.set_custom_property("otp_mechanism", "FortiToken (Mobile Push / Token)", protect=False)
+    ev1.set_custom_property("server_port", "10443", protect=False)
+
+    ev2 = kp.add_entry(
+        g_vpn,
+        title="WireGuard - Kỹ Sư DevSecOps (Hạ Tầng)",
+        username="wg_devsecops",
+        password="[Xác thực bằng Cặp Khóa WireGuard]",
+        url="vpn.hoabinhcorp.vn:51820",
+        notes="Tunnel WireGuard tốc độ cao kết nối trực tiếp hệ thống CI/CD và K8s Cluster nội bộ",
+        tags=["vpn", "wireguard", "devsecops"]
+    )
+    ev2.set_custom_property("vpn_type", "WireGuard (Fast UDP, Peer Keys)", protect=False)
+    ev2.set_custom_property("vpn_client_app", "WireGuard Official Client", protect=False)
+    ev2.set_custom_property("server_host", "vpn.hoabinhcorp.vn", protect=False)
+    ev2.set_custom_property("server_port", "51820", protect=False)
+    ev2.set_custom_property("wg_client_ip", "10.8.0.5/32", protect=False)
+    ev2.set_custom_property("wg_private_key", "4Kq6a8gW3LpX7v1m9ZqF2d8s4j6k8l0m2n4p6r8t0v2=", protect=True)
+    ev2.set_custom_property("wg_public_key", "bN9xL2kP8mQz5v7w1YtF4h6j8k0m2p4r6t8v0x2z4a6=", protect=False)
+    ev2.set_custom_property("preshared_key", "pShArEd+KeY+SeCrEt8892HoaBinhCorp2026=", protect=True)
+    ev2.set_custom_property("wg_allowed_ips", "10.0.0.0/8, 192.168.10.0/24", protect=False)
+    ev2.set_custom_property("wg_dns", "10.8.0.1, 1.1.1.1", protect=False)
+    ev2.set_custom_property("config_file_path", r"C:\Program Files\WireGuard\Data\Configurations\hoabinh_vpn.conf", protect=False)
+
+    ev3 = kp.add_entry(
+        g_vpn,
+        title="OpenVPN Profile - IT Helpdesk Support",
+        username="it_helpdesk_support",
+        password="OpenVpn@Helpdesk2026!",
+        url="vpn.hoabinhcorp.vn:1194",
+        notes="Profile OpenVPN cấp cho nhân sự hỗ trợ người dùng từ xa (Split-Tunnel vào mạng máy in, file server)",
+        tags=["vpn", "openvpn"]
+    )
+    ev3.set_custom_property("vpn_type", "OpenVPN (File .ovpn, Cert, User/Pass)", protect=False)
+    ev3.set_custom_property("vpn_client_app", "OpenVPN Connect (Official Client)", protect=False)
+    ev3.set_custom_property("server_host", "vpn.hoabinhcorp.vn", protect=False)
+    ev3.set_custom_property("server_port", "1194", protect=False)
+    ev3.set_custom_property("config_file_path", r"\SERVER\VPN\it_helpdesk_support.ovpn", protect=False)
+    ev3.set_custom_property("otp_mechanism", "Google / Microsoft Authenticator (TOTP)", protect=False)
+
+    ev4 = kp.add_entry(
+        g_vpn,
+        title="Site-to-Site IPsec - Trụ Sở Hà Nội <-> CN Đà Nẵng",
+        username="IPsec Tunnel Gateway",
+        password="IPsec!Secr3t#HanoiDanang@2026",
+        url="203.0.113.1 <-> 198.51.100.2",
+        notes="Kênh truyền IPsec IKEv2 mã hóa AES-256 kết nối mạng Trụ sở Hà Nội (192.168.10.0/24) và Chi nhánh Đà Nẵng (192.168.20.0/24)",
+        tags=["vpn", "site-to-site", "ipsec", "tunnel"]
+    )
+    ev4.set_custom_property("vpn_type", "Site-to-Site VPN Tunnel (Kết Nối Chi Nhánh / Data Center)", protect=False)
+    ev4.set_custom_property("server_host", "203.0.113.1", protect=False)
+    ev4.set_custom_property("peer_ip", "198.51.100.2", protect=False)
+    ev4.set_custom_property("local_subnet", "192.168.10.0/24", protect=False)
+    ev4.set_custom_property("remote_subnet", "192.168.20.0/24", protect=False)
+    ev4.set_custom_property("preshared_key", "IPsec!Secr3t#HanoiDanang@2026", protect=True)
 
     # =========================================================================
     # KHÁCH HÀNG 2: CÔNG TY SÔNG ĐÀ (MINH HỌA CẢNH BÁO MẬT KHẨU YẾU & QUÁ HẠN)

@@ -1,100 +1,877 @@
 {
   "network": {
-    "name": "Thiết Bị Mạng",
-    "color": "#0a84ff",
+    "name": "Thiết Bị Mạng & Phần Cứng",
+    "color": "#5e5ce6",
     "icon": "fa-solid fa-network-wired",
     "fields": [
-      { "key": "management_ip", "label": "Địa chỉ IP Quản Trị", "type": "text", "placeholder": "VD: 192.168.1.1", "required": true },
-      { "key": "protocol", "label": "Giao Thức Quản Trị", "type": "select", "options": ["SSH", "HTTPS", "HTTP", "Telnet", "SNMPv3", "Console"], "default": "SSH" },
-      { "key": "management_port", "label": "Cổng Quản Trị (Port)", "type": "number", "placeholder": "22 hoặc 443" },
-      { "key": "enable_secret", "label": "Mật Khẩu Enable / Secret", "type": "password", "placeholder": "Mật khẩu cấp đặc quyền Cisco/Juniper/Fortinet" },
-      { "key": "model", "label": "Dòng Máy / Model Thiết Bị", "type": "text", "placeholder": "VD: FortiGate 100F, Cisco WS-C3850" },
-      { "key": "firmware", "label": "Phiên Bản Firmware / OS", "type": "text", "placeholder": "VD: FortiOS 7.2.5, IOS-XE 16.12" },
-      { "key": "vlan", "label": "VLAN Quản Trị", "type": "text", "placeholder": "VD: VLAN 99 (MGMT)" },
-      { "key": "location", "label": "Vị Trí Tủ Rack / Tầng", "type": "text", "placeholder": "VD: DC Tầng 3 - Tủ Rack A01, U12" }
+      {
+        "key": "device_category",
+        "label": "Phân Loại Thiết Bị Mạng",
+        "type": "select",
+        "options": [
+          "Tường Lửa / Firewall & UTM (Fortinet, Palo Alto, Cisco, Sophos)",
+          "Core Switch / Distribution Switch (Cisco, Aruba, Nexus)",
+          "Access Switch / PoE Switch (Switch biên / Cấp nguồn AP, Camera)",
+          "Router / Edge Gateway (Cisco ISR, MikroTik, DrayTek)",
+          "WiFi Controller / Access Point (UniFi, Aruba, Ruijie)",
+          "Bộ Cân Bằng Tải / Load Balancer (F5, HAProxy, A10)",
+          "Thiết Bị Lưu Trữ Mạng (SAN / NAS / iSCSI Storage)",
+          "Thiết Bị Mạng Khác (KVM Over IP, Console Server)"
+        ],
+        "default": "Tường Lửa / Firewall & UTM (Fortinet, Palo Alto, Cisco, Sophos)",
+        "color": "blue",
+        "required": true
+      },
+      {
+        "key": "management_ip",
+        "label": "Địa chỉ IP Quản Trị / Host",
+        "type": "text",
+        "placeholder": "192.168.1.1 hoặc gw.congty.vn",
+        "color": "blue",
+        "required": true
+      },
+      {
+        "key": "management_port",
+        "label": "Cổng Quản Trị (Port)",
+        "type": "number",
+        "placeholder": "22, 443, 8443, 80, 23",
+        "color": "cyan"
+      },
+      {
+        "key": "protocol",
+        "label": "Giao Thức Quản Trị",
+        "type": "select",
+        "options": [
+          "SSH (Cổng 22 - Khuyên Dùng)",
+          "HTTPS (Web GUI)",
+          "HTTP (Web GUI Không Mã Hóa)",
+          "Telnet (Cổng 23)",
+          "Console / Cáp Cổng Nối Tiếp COM",
+          "SNMPv3 (Giám Sát & Quản Trị)"
+        ],
+        "default": "SSH (Cổng 22 - Khuyên Dùng)",
+        "color": "indigo"
+      },
+      {
+        "key": "enable_secret",
+        "label": "Mật Khẩu Đặc Quyền Enable / Secret",
+        "type": "password",
+        "placeholder": "Mật khẩu cấp quyền quản trị enable/root của Cisco/Fortinet...",
+        "color": "rose"
+      },
+      {
+        "key": "model",
+        "label": "Dòng Máy / Model Thiết Bị",
+        "type": "text",
+        "placeholder": "VD: FortiGate 100F, Cisco Catalyst 9300, MikroTik CCR2004",
+        "color": "emerald"
+      },
+      {
+        "key": "serial_number",
+        "label": "Số Serial / Service Tag",
+        "type": "text",
+        "placeholder": "VD: FG100FTK21008892, FOC24180A92...",
+        "color": "purple"
+      },
+      {
+        "key": "firmware",
+        "label": "Phiên Bản Firmware / OS",
+        "type": "text",
+        "placeholder": "VD: FortiOS 7.4.2, Cisco IOS-XE 17.9.4, RouterOS 7.12",
+        "color": "teal"
+      },
+      {
+        "key": "vlan_id",
+        "label": "VLAN Quản Trị (Mgmt VLAN)",
+        "type": "text",
+        "placeholder": "VD: VLAN 99 (192.168.99.0/24)",
+        "color": "amber"
+      },
+      {
+        "key": "location",
+        "label": "Vị Trí Tủ Rack / Data Center",
+        "type": "text",
+        "placeholder": "VD: Tủ Rack Server A - U10 (Phòng Server Tầng 3)",
+        "color": "slate"
+      }
+    ]
+  },
+  "vpn": {
+    "name": "Tài Khoản & Cấu Hình VPN",
+    "color": "#00c7be",
+    "icon": "fa-solid fa-shield-halved",
+    "fields": [
+      {
+        "key": "vpn_type",
+        "label": "Phân Loại Giao Thức VPN",
+        "type": "select",
+        "options": [
+          "SSL-VPN (Fortinet / Cisco / Palo Alto / Sophos)",
+          "OpenVPN (File .ovpn, Cert, User/Pass)",
+          "WireGuard (Fast UDP, Peer Keys)",
+          "IPsec IKEv2 / L2TP PSK (Dial-up & Remote Access)",
+          "Zero-Trust Mesh (Tailscale, ZeroTier, Cloudflare WARP)",
+          "Site-to-Site VPN Tunnel (Kết Nối Chi Nhánh / Data Center)",
+          "SSTP / PPTP (Windows Built-in / MikroTik)"
+        ],
+        "default": "SSL-VPN (Fortinet / Cisco / Palo Alto / Sophos)",
+        "color": "teal",
+        "required": true
+      },
+      {
+        "key": "vpn_client_app",
+        "label": "Phần Mềm Kết Nối VPN (Client App)",
+        "type": "select",
+        "options": [
+          "FortiClient VPN (Fortinet)",
+          "Cisco Secure Client / AnyConnect (Cisco)",
+          "Palo Alto GlobalProtect",
+          "Sophos Connect / SSL-VPN Client",
+          "Pulse Secure / Ivanti Secure Access Client",
+          "SonicWall NetExtender / Mobile Connect",
+          "Check Point Capsule / Remote Access VPN",
+          "OpenVPN Connect (Official Client)",
+          "OpenVPN Community GUI",
+          "WireGuard Official Client",
+          "Tailscale Client",
+          "ZeroTier One",
+          "Cloudflare WARP Client",
+          "Pritunl Client",
+          "Viscosity (macOS / Windows OpenVPN)",
+          "SoftEther VPN Client",
+          "NetBird Client",
+          "Windows Built-in VPN (IKEv2 / SSTP / L2TP)",
+          "Trình duyệt Web (Clientless Web SSL Portal)",
+          "Phần mềm khác / Tùy chỉnh"
+        ],
+        "default": "FortiClient VPN (Fortinet)",
+        "color": "blue"
+      },
+      {
+        "key": "gateway_url",
+        "label": "Địa Chỉ Cổng / Gateway Portal URL (SSL-VPN)",
+        "type": "text",
+        "placeholder": "VD: https://vpn.congty.vn:10443 hoặc https://remote.company.com",
+        "color": "cyan"
+      },
+      {
+        "key": "server_host",
+        "label": "Máy Chủ VPN / Gateway IP / FQDN",
+        "type": "text",
+        "placeholder": "VD: vpn.congty.vn hoặc 203.0.113.1",
+        "color": "indigo"
+      },
+      {
+        "key": "server_port",
+        "label": "Cổng Kết Nối (Port)",
+        "type": "number",
+        "placeholder": "VD: 1194 (OpenVPN), 51820 (WireGuard), 443 (SSL/SSTP), 500/4500 (IPsec)",
+        "color": "purple"
+      },
+      {
+        "key": "tunnel_group_realm",
+        "label": "Nhóm Người Dùng / Tunnel Profile / Realm",
+        "type": "text",
+        "placeholder": "VD: /it-admins, Group-Engineers, Default-Profile",
+        "color": "emerald"
+      },
+      {
+        "key": "otp_mechanism",
+        "label": "Phương Thức Xác Thực 2FA / OTP",
+        "type": "select",
+        "options": [
+          "Mật khẩu tĩnh (Không dùng 2FA)",
+          "FortiToken (Mobile Push / Token)",
+          "Cisco Duo Push / Security Key",
+          "Google / Microsoft Authenticator (TOTP)",
+          "Mã xác thực gửi qua Email / SMS OTP",
+          "Chứng thư số Client Certificate (PKI)"
+        ],
+        "default": "Mật khẩu tĩnh (Không dùng 2FA)",
+        "color": "amber"
+      },
+      {
+        "key": "config_file_path",
+        "label": "Đường Dẫn File Cấu Hình (.ovpn / .conf)",
+        "type": "text",
+        "placeholder": "VD: \\\\\\\\SERVER\\\\VPN\\\\client.ovpn hoặc D:\\\\VPN\\\\client.conf",
+        "color": "teal"
+      },
+      {
+        "key": "preshared_key",
+        "label": "Khóa Bí Mật Pre-Shared Key (PSK)",
+        "type": "password",
+        "placeholder": "Khóa bí mật IPsec PSK / L2TP Secret...",
+        "color": "rose"
+      },
+      {
+        "key": "wg_client_ip",
+        "label": "Địa Chỉ IP Client WireGuard (Interface Address)",
+        "type": "text",
+        "placeholder": "VD: 10.8.0.2/32 (hoặc 10.13.13.2/24)",
+        "color": "cyan"
+      },
+      {
+        "key": "wg_private_key",
+        "label": "Khóa Bí Mật Client (WireGuard Private Key)",
+        "type": "password",
+        "placeholder": "Khóa riêng tư 32-byte Base64 của máy con...",
+        "color": "rose"
+      },
+      {
+        "key": "wg_public_key",
+        "label": "Khóa Công Khai Server (WireGuard Server Public Key)",
+        "type": "text",
+        "placeholder": "Khóa công khai 32-byte Base64 của Server...",
+        "color": "indigo"
+      },
+      {
+        "key": "wg_allowed_ips",
+        "label": "Dải Mạng Định Tuyến (AllowedIPs)",
+        "type": "text",
+        "placeholder": "VD: 0.0.0.0/0 (Full Tunnel) hoặc 192.168.1.0/24, 10.0.0.0/8 (Split Tunnel)",
+        "color": "blue"
+      },
+      {
+        "key": "wg_dns",
+        "label": "Máy Chủ DNS Trong Tunnel",
+        "type": "text",
+        "placeholder": "VD: 1.1.1.1, 8.8.8.8, 10.8.0.1",
+        "color": "slate"
+      },
+      {
+        "key": "network_id",
+        "label": "Tên Mạng / Tailnet / Network ID (Zero-Trust)",
+        "type": "text",
+        "placeholder": "VD: my-company.ts.net hoặc 1234567890abcdef",
+        "color": "purple"
+      },
+      {
+        "key": "auth_key",
+        "label": "Khóa Cấp Phép Node (Auth Key / Pre-Auth Key)",
+        "type": "password",
+        "placeholder": "Khóa tskey-auth-xxx hoặc node token để gia nhập mạng...",
+        "color": "rose"
+      },
+      {
+        "key": "local_subnet",
+        "label": "Dải Mạng Nội Bộ Local (Site-to-Site CIDR)",
+        "type": "text",
+        "placeholder": "VD: 192.168.10.0/24 (Mạng văn phòng chính)",
+        "color": "blue"
+      },
+      {
+        "key": "remote_subnet",
+        "label": "Dải Mạng Nội Bộ Remote (Site-to-Site CIDR)",
+        "type": "text",
+        "placeholder": "VD: 192.168.20.0/24 (Mạng chi nhánh)",
+        "color": "indigo"
+      }
     ]
   },
   "server": {
     "name": "Máy Chủ & Ảo Hóa",
-    "color": "#5e5ce6",
+    "color": "#0a84ff",
     "icon": "fa-solid fa-server",
     "fields": [
-      { "key": "server_ip", "label": "IP Máy Chủ / OS IP", "type": "text", "placeholder": "VD: 10.0.0.15", "required": true },
-      { "key": "remote_protocol", "label": "Phương Thức Điều Khiển Từ Xa", "type": "select", "options": ["RDP (Windows Remote Desktop)", "SSH (Linux Console)", "vSphere Web Client (HTTPS)", "Proxmox Web GUI", "iDRAC / iLO Web", "VNC"], "default": "SSH (Linux Console)" },
-      { "key": "remote_port", "label": "Cổng Kết Nối (Port)", "type": "number", "placeholder": "22, 3389, 443, 8006" },
-      { "key": "os_type", "label": "Hệ Điều Hành / Nền Tảng", "type": "select", "options": ["VMware ESXi 8.0", "VMware ESXi 7.0", "Proxmox VE 8.x", "Windows Server 2022", "Windows Server 2019", "Ubuntu Server 24.04/22.04 LTS", "Red Hat Enterprise Linux 9", "Debian Linux", "AlmaLinux / Rocky Linux"], "default": "Ubuntu Server 24.04/22.04 LTS" },
-      { "key": "idrac_ip", "label": "Địa chỉ iDRAC / iLO / IPMI", "type": "text", "placeholder": "VD: 192.168.100.15" },
-      { "key": "idrac_user", "label": "Tài khoản iDRAC / iLO", "type": "text", "placeholder": "root / Administrator" },
-      { "key": "idrac_pass", "label": "Mật khẩu iDRAC / iLO", "type": "password", "placeholder": "Mật khẩu quản trị phần cứng" },
-      { "key": "hardware_specs", "label": "Cấu Hình Phần Cứng", "type": "text", "placeholder": "VD: 2x Xeon Gold 6248R / 128GB RAM / 4x 1.92TB NVMe" },
-      { "key": "service_tag", "label": "Service Tag / Serial Máy", "type": "text", "placeholder": "VD: Dell 7X89KL2" },
-      { "key": "location", "label": "Vị Trí Tủ Rack / DC", "type": "text", "placeholder": "VD: Rack B02, U20-U22" }
+      {
+        "key": "server_ip",
+        "label": "IP Máy Chủ / OS IP",
+        "type": "text",
+        "placeholder": "VD: 10.0.0.15",
+        "required": true,
+        "icon": "fa-solid fa-network-wired",
+        "color": "blue"
+      },
+      {
+        "key": "remote_protocol",
+        "label": "Phương Thức Điều Khiển Từ Xa",
+        "type": "select",
+        "options": [
+          "RDP (Windows Remote Desktop)",
+          "SSH (Linux Console)",
+          "vSphere Web Client (HTTPS)",
+          "Proxmox Web GUI",
+          "iDRAC / iLO Web",
+          "VNC",
+          "Console Serial"
+        ],
+        "default": "SSH (Linux Console)",
+        "icon": "fa-solid fa-terminal",
+        "color": "cyan"
+      },
+      {
+        "key": "remote_port",
+        "label": "Cổng Kết Nối Từ Xa (Port)",
+        "type": "number",
+        "placeholder": "22, 3389, 443, 8006, 5900",
+        "icon": "fa-solid fa-plug",
+        "color": "orange"
+      },
+      {
+        "key": "os_type",
+        "label": "Hệ Điều Hành / Nền Tảng (OS)",
+        "type": "select",
+        "options": [
+          "Windows Server 2025",
+          "Windows Server 2022",
+          "Windows Server 2019",
+          "Windows Server 2016",
+          "Windows Server 2012 R2",
+          "Windows 11 Pro / Enterprise",
+          "Windows 10 Pro / Enterprise",
+          "Ubuntu Server 24.04 LTS (Noble)",
+          "Ubuntu Server 22.04 LTS (Jammy)",
+          "Ubuntu Server 20.04 LTS (Focal)",
+          "Debian 12 (Bookworm)",
+          "Debian 11 (Bullseye)",
+          "Red Hat Enterprise Linux (RHEL) 9.x",
+          "Red Hat Enterprise Linux (RHEL) 8.x",
+          "Rocky Linux 9.x / 8.x",
+          "AlmaLinux 9.x / 8.x",
+          "CentOS Stream 9 / CentOS 7",
+          "Oracle Linux 9.x / 8.x",
+          "SUSE Linux Enterprise Server (SLES) 15",
+          "Alpine Linux",
+          "VMware ESXi 8.0 Update 2",
+          "VMware ESXi 7.0 Update 3",
+          "VMware ESXi 6.7",
+          "Proxmox VE 8.x",
+          "Proxmox VE 7.x",
+          "Microsoft Hyper-V Server 2019",
+          "Nutanix AHV",
+          "Citrix Hypervisor / XCP-ng",
+          "TrueNAS SCALE / CORE",
+          "FreeBSD 14.x / 13.x",
+          "Khác (Nhập tay...)"
+        ],
+        "default": "Ubuntu Server 24.04 LTS (Noble)",
+        "icon": "fa-brands fa-linux",
+        "color": "purple"
+      },
+      {
+        "key": "os_custom",
+        "label": "Tên Hệ Điều Hành Nhập Tay (Nếu chọn Khác)",
+        "type": "text",
+        "placeholder": "Nhập tên OS nếu không có trong danh sách trên",
+        "icon": "fa-solid fa-pen-nib",
+        "color": "indigo"
+      },
+      {
+        "key": "idrac_ip",
+        "label": "Địa chỉ iDRAC / iLO / IPMI",
+        "type": "text",
+        "placeholder": "VD: 192.168.100.15",
+        "icon": "fa-solid fa-microchip",
+        "color": "teal"
+      },
+      {
+        "key": "idrac_user",
+        "label": "Tài khoản iDRAC / iLO",
+        "type": "text",
+        "placeholder": "root / Administrator",
+        "icon": "fa-solid fa-user-shield",
+        "color": "blue"
+      },
+      {
+        "key": "idrac_pass",
+        "label": "Mật khẩu iDRAC / iLO",
+        "type": "password",
+        "placeholder": "Mật khẩu quản trị phần cứng",
+        "icon": "fa-solid fa-lock",
+        "color": "rose"
+      },
+      {
+        "key": "hardware_specs",
+        "label": "Cấu Hình Phần Cứng",
+        "type": "text",
+        "placeholder": "VD: 2x Xeon Gold 6248R / 128GB RAM / 4x 1.92TB NVMe",
+        "icon": "fa-solid fa-memory",
+        "color": "emerald"
+      },
+      {
+        "key": "service_tag",
+        "label": "Service Tag / Serial Máy",
+        "type": "text",
+        "placeholder": "VD: Dell 7X89KL2 / HPE SGH12345",
+        "icon": "fa-solid fa-barcode",
+        "color": "amber"
+      },
+      {
+        "key": "location",
+        "label": "Vị Trí Tủ Rack / DC",
+        "type": "text",
+        "placeholder": "VD: Rack B02, U20-U22",
+        "icon": "fa-solid fa-location-dot",
+        "color": "pink"
+      }
     ]
   },
   "admin": {
     "name": "Quản Trị Hệ Thống",
-    "color": "#ff375f",
+    "color": "#bf5af2",
     "icon": "fa-solid fa-shield-halved",
     "fields": [
-      { "key": "account_scope", "label": "Phạm Vi & Cấp Quyền Quản Trị", "type": "select", "options": ["Active Directory Domain Admin", "Enterprise Admin (AD Forest)", "Linux Root / Sudoer", "Microsoft 365 / Entra ID Global Admin", "AWS Organization / Root Admin", "Google Workspace Super Admin", "Service Account / Kerberos Keytab"], "default": "Active Directory Domain Admin" },
-      { "key": "domain_tenant", "label": "Tên Domain / Tenant ID", "type": "text", "placeholder": "VD: CORP.LOCAL hoặc f39b1a..." },
-      { "key": "rotation_cycle", "label": "Chu Kỳ Đổi Mật Khẩu Bắt Buộc", "type": "select", "options": ["30 ngày", "60 ngày", "90 ngày", "180 ngày", "Không yêu cầu đổi định kỳ"], "default": "90 ngày" },
-      { "key": "mfa_backup", "label": "Khóa Dự Phòng MFA / 2FA Backup Codes", "type": "password", "placeholder": "16 mã backup hoặc Seed bí mật TOTP" },
-      { "key": "assigned_engineer", "label": "Kỹ Sư / Bộ Phận Phụ Trách", "type": "text", "placeholder": "VD: Nguyễn Văn A (Trưởng nhóm SysAdmin)" }
+      {
+        "key": "account_scope",
+        "label": "Phạm Vi & Cấp Quyền Quản Trị",
+        "type": "select",
+        "options": [
+          "Active Directory Domain Admin",
+          "Enterprise Admin (AD Forest)",
+          "Linux Root / Sudoer",
+          "Microsoft 365 / Entra ID Global Admin",
+          "AWS Organization / Root Admin",
+          "Google Workspace Super Admin",
+          "Service Account / Kerberos Keytab",
+          "Quản Trị Tường Lửa / Mạng"
+        ],
+        "default": "Active Directory Domain Admin",
+        "icon": "fa-solid fa-crown",
+        "color": "rose"
+      },
+      {
+        "key": "domain_tenant",
+        "label": "Tên Domain / Tenant ID",
+        "type": "text",
+        "placeholder": "VD: CORP.LOCAL hoặc f39b1a-...",
+        "icon": "fa-solid fa-sitemap",
+        "color": "indigo"
+      },
+      {
+        "key": "rotation_cycle",
+        "label": "Chu Kỳ Đổi Mật Khẩu Bắt Buộc",
+        "type": "select",
+        "options": [
+          "30 ngày",
+          "60 ngày",
+          "90 ngày",
+          "180 ngày",
+          "Không yêu cầu đổi định kỳ"
+        ],
+        "default": "90 ngày",
+        "icon": "fa-solid fa-arrows-rotate",
+        "color": "cyan"
+      },
+      {
+        "key": "mfa_backup",
+        "label": "Khóa Dự Phòng MFA / 2FA Backup Codes",
+        "type": "password",
+        "placeholder": "16 mã backup hoặc Seed bí mật TOTP",
+        "icon": "fa-solid fa-fingerprint",
+        "color": "amber"
+      },
+      {
+        "key": "assigned_engineer",
+        "label": "Kỹ Sư / Bộ Phận Phụ Trách",
+        "type": "text",
+        "placeholder": "VD: Nguyễn Văn A (Trưởng nhóm SysAdmin)",
+        "icon": "fa-solid fa-user-tie",
+        "color": "blue"
+      }
     ]
   },
   "database": {
     "name": "Cơ Sở Dữ Liệu",
-    "color": "#30d158",
+    "color": "#ff9f0a",
     "icon": "fa-solid fa-database",
     "fields": [
-      { "key": "db_engine", "label": "Loại Hệ Quản Trị CSDL (RDBMS)", "type": "select", "options": ["Oracle Database 19c/21c", "Microsoft SQL Server", "PostgreSQL", "MySQL / MariaDB", "Redis Cluster", "MongoDB"], "default": "PostgreSQL" },
-      { "key": "host_ip", "label": "Host IP / Cluster VIP", "type": "text", "placeholder": "VD: 10.0.10.50", "required": true },
-      { "key": "port", "label": "Cổng Kết Nối (Port)", "type": "number", "placeholder": "5432, 1521, 1433, 3306" },
-      { "key": "db_name", "label": "Tên Database / Oracle SID / PDB", "type": "text", "placeholder": "VD: erp_production hoặc ORCLPDB1" },
-      { "key": "role_privilege", "label": "Cấp Quyền Tài Khoản", "type": "select", "options": ["DBA / SYS / SA (Toàn Quyền Quản Trị)", "Read-Write (Ứng dụng)", "Read-Only (Báo cáo & Phân tích)", "Replication / Sync Account"], "default": "DBA / SYS / SA (Toàn Quyền Quản Trị)" },
-      { "key": "charset", "label": "Bảng Mã & Collation", "type": "text", "placeholder": "VD: UTF8, AL32UTF8" },
-      { "key": "connection_string", "label": "Chuỗi Kết Nối Mẫu (JDBC / URI)", "type": "text", "placeholder": "VD: postgresql://user:pass@10.0.10.50:5432/erp_prod" }
+      {
+        "key": "db_engine",
+        "label": "Loại Hệ Quản Trị CSDL (RDBMS)",
+        "type": "select",
+        "options": [
+          "Oracle Database 19c/21c",
+          "Microsoft SQL Server",
+          "PostgreSQL",
+          "MySQL / MariaDB",
+          "Redis Cluster",
+          "MongoDB",
+          "Elasticsearch"
+        ],
+        "default": "PostgreSQL",
+        "icon": "fa-solid fa-database",
+        "color": "emerald"
+      },
+      {
+        "key": "host_ip",
+        "label": "Host IP / Cluster VIP",
+        "type": "text",
+        "placeholder": "VD: 10.0.10.50",
+        "required": true,
+        "icon": "fa-solid fa-server",
+        "color": "blue"
+      },
+      {
+        "key": "port",
+        "label": "Cổng Kết Nối (Port)",
+        "type": "number",
+        "placeholder": "5432, 1521, 1433, 3306, 6379",
+        "icon": "fa-solid fa-plug",
+        "color": "orange"
+      },
+      {
+        "key": "db_name",
+        "label": "Tên Database / Oracle SID / PDB",
+        "type": "text",
+        "placeholder": "VD: erp_production hoặc ORCLPDB1",
+        "icon": "fa-solid fa-folder-tree",
+        "color": "indigo"
+      },
+      {
+        "key": "role_privilege",
+        "label": "Cấp Quyền Tài Khoản",
+        "type": "select",
+        "options": [
+          "DBA / SYS / SA (Toàn Quyền Quản Trị)",
+          "Read-Write (Ứng dụng)",
+          "Read-Only (Báo cáo & Phân tích)",
+          "Replication / Sync Account"
+        ],
+        "default": "DBA / SYS / SA (Toàn Quyền Quản Trị)",
+        "icon": "fa-solid fa-user-gear",
+        "color": "rose"
+      },
+      {
+        "key": "charset",
+        "label": "Bảng Mã & Collation",
+        "type": "text",
+        "placeholder": "VD: UTF8, AL32UTF8, Latin1",
+        "icon": "fa-solid fa-font",
+        "color": "purple"
+      },
+      {
+        "key": "connection_string",
+        "label": "Chuỗi Kết Nối Mẫu (JDBC / URI)",
+        "type": "text",
+        "placeholder": "VD: postgresql://user:pass@10.0.10.50:5432/erp_prod",
+        "icon": "fa-solid fa-link",
+        "color": "cyan"
+      }
     ]
   },
   "webapp": {
-    "name": "Dịch Vụ & Web App",
-    "color": "#64d2ff",
+    "name": "Dịch Vụ, Email & Web App",
+    "color": "#30d158",
     "icon": "fa-solid fa-globe",
     "fields": [
-      { "key": "service_type", "label": "Loại Ứng Dụng & Dịch Vụ", "type": "select", "options": ["Hệ Thống Quản Trị Nhân Sự (HRM)", "Hệ Thống Kế Toán / ERP (SAP/Odoo)", "Hệ Thống Chăm Sóc Khách Hàng (CRM)", "Cổng VPN / Remote Access", "Hệ Thống Email Doanh Nghiệp (Exchange/Zimbra)", "Internal Wiki / Confluence"], "default": "Hệ Thống Quản Trị Nhân Sự (HRM)" },
-      { "key": "login_url", "label": "Đường Dẫn Đăng Nhập Người Dùng", "type": "text", "placeholder": "VD: https://hrm.congty.vn" },
-      { "key": "admin_url", "label": "Đường Dẫn Bảng Điều Khiển Admin", "type": "text", "placeholder": "VD: https://hrm.congty.vn/admin" },
-      { "key": "auth_mode", "label": "Cơ Chế Xác Thực (Authentication)", "type": "select", "options": ["Local User/Pass", "SSO SAML 2.0 / OIDC", "LDAP / Active Directory", "Google Workspace SSO", "Microsoft 365 Entra ID"], "default": "Local User/Pass" },
-      { "key": "tech_stack", "label": "Nền Tảng Công Nghệ", "type": "text", "placeholder": "VD: Laravel + Vue, Spring Boot, Node.js" },
-      { "key": "vendor_partner", "label": "Đối Tác Phát Triển / Hỗ Trợ Kỹ Thuật", "type": "text", "placeholder": "VD: Công ty Phần mềm ABC" }
+      {
+        "key": "service_type",
+        "label": "Loại Ứng Dụng & Dịch Vụ",
+        "type": "select",
+        "options": [
+          "Email Doanh Nghiệp (Exchange / M365 / Google / Zimbra)",
+          "Hệ Thống Quản Trị Nhân Sự (HRM)",
+          "Hệ Thống Kế Toán / ERP (SAP/Odoo)",
+          "Hệ Thống Chăm Sóc Khách Hàng (CRM)",
+          "Cổng VPN / Remote Access Portal",
+          "Internal Wiki / Confluence / Jira",
+          "Cổng Dịch Vụ Khác"
+        ],
+        "default": "Email Doanh Nghiệp (Exchange / M365 / Google / Zimbra)",
+        "icon": "fa-solid fa-cubes",
+        "color": "cyan"
+      },
+      {
+        "key": "login_url",
+        "label": "Đường Dẫn Đăng Nhập Người Dùng (URL)",
+        "type": "text",
+        "placeholder": "VD: https://mail.congty.vn hoặc https://hrm.congty.vn",
+        "icon": "fa-solid fa-arrow-up-right-from-square",
+        "color": "blue"
+      },
+      {
+        "key": "admin_url",
+        "label": "Đường Dẫn Bảng Điều Khiển Admin Portal",
+        "type": "text",
+        "placeholder": "VD: https://admin.microsoft.com hoặc https://mail.congty.vn:7071",
+        "icon": "fa-solid fa-gauge",
+        "color": "indigo"
+      },
+      {
+        "key": "mail_incoming_server",
+        "label": "Máy Chủ Nhận Thư (IMAP / POP3 Host)",
+        "type": "text",
+        "placeholder": "VD: imap.congty.vn hoặc outlook.office365.com",
+        "icon": "fa-solid fa-inbox",
+        "color": "teal"
+      },
+      {
+        "key": "mail_incoming_port_proto",
+        "label": "Cổng & Giao Thức Nhận Thư",
+        "type": "select",
+        "options": [
+          "IMAP 993 (SSL/TLS)",
+          "IMAP 143 (STARTTLS)",
+          "POP3 995 (SSL/TLS)",
+          "POP3 110 (Plain)"
+        ],
+        "default": "IMAP 993 (SSL/TLS)",
+        "icon": "fa-solid fa-shield",
+        "color": "blue"
+      },
+      {
+        "key": "mail_outgoing_server",
+        "label": "Máy Chủ Gửi Thư (SMTP Host)",
+        "type": "text",
+        "placeholder": "VD: smtp.congty.vn hoặc smtp.office365.com",
+        "icon": "fa-solid fa-paper-plane",
+        "color": "purple"
+      },
+      {
+        "key": "mail_outgoing_port_proto",
+        "label": "Cổng & Giao Thức Gửi Thư",
+        "type": "select",
+        "options": [
+          "SMTP 587 (STARTTLS)",
+          "SMTP 465 (SSL/TLS)",
+          "SMTP 25 (Internal Relay)"
+        ],
+        "default": "SMTP 587 (STARTTLS)",
+        "icon": "fa-solid fa-shield",
+        "color": "amber"
+      },
+      {
+        "key": "mail_auth_mechanism",
+        "label": "Cơ Chế Xác Thực Email",
+        "type": "select",
+        "options": [
+          "Mật khẩu thông thường (Plain Password)",
+          "Mật khẩu ứng dụng (App Password / 2FA)",
+          "OAuth 2.0 / Modern Auth",
+          "Kerberos / NTLM Relay"
+        ],
+        "default": "Mật khẩu ứng dụng (App Password / 2FA)",
+        "icon": "fa-solid fa-key",
+        "color": "rose"
+      },
+      {
+        "key": "auth_mode",
+        "label": "Cơ Chế Xác Thực Người Dùng (SSO)",
+        "type": "select",
+        "options": [
+          "Local User/Pass",
+          "SSO SAML 2.0 / OIDC",
+          "LDAP / Active Directory",
+          "Google Workspace SSO",
+          "Microsoft 365 Entra ID"
+        ],
+        "default": "Local User/Pass",
+        "icon": "fa-solid fa-id-badge",
+        "color": "emerald"
+      },
+      {
+        "key": "tech_stack",
+        "label": "Nền Tảng Công Nghệ / Vendor",
+        "type": "text",
+        "placeholder": "VD: Microsoft 365 Exchange, Zimbra 10, Google Workspace, Laravel",
+        "icon": "fa-solid fa-code",
+        "color": "pink"
+      }
     ]
   },
   "license": {
     "name": "Key Bản Quyền Phần Mềm",
-    "color": "#ff9f0a",
+    "color": "#ff375f",
     "icon": "fa-solid fa-key",
     "fields": [
-      { "key": "software_name", "label": "Tên Phần Mềm Được Cấp Phép", "type": "text", "placeholder": "VD: Windows Server 2022 Datacenter", "required": true },
-      { "key": "license_type", "label": "Hình Thức Cấp Phép (License Model)", "type": "select", "options": ["Theo Số Lượng Core (Per Core)", "Theo Số Lượng User/Device CALs", "Cấp Phép Vĩnh Viễn (Perpetual)", "Thuê Bao Hàng Năm (Subscription)", "OEM Đi Kèm Máy"], "default": "Theo Số Lượng Core (Per Core)" },
-      { "key": "license_key", "label": "Key Bản Quyền / Serial Kích Hoạt", "type": "password", "placeholder": "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX", "required": true },
-      { "key": "quantity", "label": "Số Lượng Cấp Phép (Cores / CALs / Máy)", "type": "text", "placeholder": "VD: 32 Cores hoặc 50 CALs" },
-      { "key": "po_number", "label": "Số Hợp Đồng Mua Sắm / Hóa Đơn / PO", "type": "text", "placeholder": "VD: HĐ-2025/08/MS-HB" },
-      { "key": "supplier", "label": "Đại Lý Cung Cấp Bản Quyền", "type": "text", "placeholder": "VD: FPT IS / Softline / CMC" }
+      {
+        "key": "software_name",
+        "label": "Tên Phần Mềm Được Cấp Phép",
+        "type": "text",
+        "placeholder": "VD: Microsoft 365 E5, Windows Server 2022, Adobe Creative Cloud",
+        "required": true,
+        "icon": "fa-solid fa-box-open",
+        "color": "amber"
+      },
+      {
+        "key": "license_model",
+        "label": "Mô Hình Bản Quyền (License Model)",
+        "type": "select",
+        "options": [
+          "1 Key / 1 Thiết bị (Single Device Standalone)",
+          "1 Key dùng chung nhiều máy (Volume MAK / KMS / Multi-Seat)",
+          "Key gán trực tiếp vào Tài khoản (Account-Tied License e.g. M365, Adobe)",
+          "Gói chia sẻ người dùng / Nhóm gia đình (Shared Team / Family Pool)",
+          "Bản quyền theo số lượng Core CPU (Per Core e.g. SQL/Windows Server)"
+        ],
+        "default": "Key gán trực tiếp vào Tài khoản (Account-Tied License e.g. M365, Adobe)",
+        "icon": "fa-solid fa-ticket",
+        "color": "orange"
+      },
+      {
+        "key": "license_key",
+        "label": "Key Bản Quyền / Serial Kích Hoạt",
+        "type": "password",
+        "placeholder": "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX (Nếu có key riêng)",
+        "icon": "fa-solid fa-key",
+        "color": "rose"
+      },
+      {
+        "key": "account_email",
+        "label": "Tài Khoản Gán Bản Quyền (Account Email)",
+        "type": "text",
+        "placeholder": "VD: it-admin@congty.vn (Nếu là dạng gán vào tài khoản)",
+        "icon": "fa-solid fa-envelope",
+        "color": "blue"
+      },
+      {
+        "key": "master_account",
+        "label": "Tài Khoản Master / Admin Sở Hữu Gói Chia Sẻ",
+        "type": "text",
+        "placeholder": "VD: boss@congty.vn (Tài khoản thanh toán & phân phối slot)",
+        "icon": "fa-solid fa-crown",
+        "color": "purple"
+      },
+      {
+        "key": "shared_accounts",
+        "label": "Danh Sách Tài Khoản Thành Viên Được Chia Sẻ",
+        "type": "textarea",
+        "placeholder": "Mỗi dòng 1 email tài khoản được chia sẻ:\nuser1@congty.vn\nuser2@congty.vn\nuser3@congty.vn",
+        "icon": "fa-solid fa-users",
+        "color": "indigo"
+      },
+      {
+        "key": "total_slots",
+        "label": "Tổng Số Tài Khoản / Thiết Bị Tối Đa (Total Slots)",
+        "type": "number",
+        "placeholder": "VD: 6 (gói Family), 10, 50...",
+        "icon": "fa-solid fa-hashtag",
+        "color": "cyan"
+      },
+      {
+        "key": "used_slots",
+        "label": "Số Lượng Đã Sử Dụng (Used Slots)",
+        "type": "number",
+        "placeholder": "VD: 4",
+        "icon": "fa-solid fa-chart-pie",
+        "color": "emerald"
+      },
+      {
+        "key": "include_master_slot",
+        "label": "Cách Tính Slot Cho Tài Khoản Master",
+        "type": "select",
+        "options": [
+          "Tính cả tài khoản Master vào số slot (1 Master + N-1 Thành viên)",
+          "Không tính tài khoản Master (1 Master + N Thành viên độc lập)"
+        ],
+        "default": "Tính cả tài khoản Master vào số slot (1 Master + N-1 Thành viên)",
+        "icon": "fa-solid fa-calculator",
+        "color": "teal"
+      },
+      {
+        "key": "billing_cycle",
+        "label": "Chu Kỳ Thanh Toán / Hạn Dùng",
+        "type": "select",
+        "options": [
+          "Gia hạn hàng năm (Annual)",
+          "Gia hạn hàng tháng (Monthly)",
+          "Mua vĩnh viễn (Perpetual)",
+          "Hợp đồng 3 năm"
+        ],
+        "default": "Gia hạn hàng năm (Annual)",
+        "icon": "fa-solid fa-clock-rotate-left",
+        "color": "pink"
+      },
+      {
+        "key": "po_number",
+        "label": "Số Hợp Đồng Mua Sắm / Hóa Đơn / PO",
+        "type": "text",
+        "placeholder": "VD: HĐ-2025/08/MS-HB",
+        "icon": "fa-solid fa-file-invoice",
+        "color": "blue"
+      },
+      {
+        "key": "supplier",
+        "label": "Đại Lý Cung Cấp Bản Quyền / Đối Tác",
+        "type": "text",
+        "placeholder": "VD: FPT IS / Softline / Microsoft Store",
+        "icon": "fa-solid fa-shop",
+        "color": "indigo"
+      }
     ]
   },
   "certificate": {
     "name": "Chứng Thư & Tên Miền",
-    "color": "#bf5af2",
+    "color": "#ff6482",
     "icon": "fa-solid fa-certificate",
     "fields": [
-      { "key": "domain_name", "label": "Tên Miền Đăng Ký (FQDN)", "type": "text", "placeholder": "VD: *.congty.vn hoặc portal.congty.vn", "required": true },
-      { "key": "cert_type", "label": "Loại Chứng Thư SSL/TLS", "type": "select", "options": ["Wildcard SSL (*.domain.vn)", "Multi-Domain SAN", "Single Domain DV (Xác minh tên miền)", "Organization Validated (OV)", "Extended Validation (EV)"], "default": "Wildcard SSL (*.domain.vn)" },
-      { "key": "issuer_ca", "label": "Tổ Chức Cấp Phát (Certificate Authority)", "type": "select", "options": ["DigiCert", "Sectigo (Comodo)", "GlobalSign", "Let's Encrypt (Miễn phí)", "GeoTrust", "VNPT-CA / Viettel-CA"], "default": "DigiCert" },
-      { "key": "dns_registrar", "label": "Nhà Đăng Ký Tên Miền (DNS Registrar)", "type": "text", "placeholder": "VD: PA Việt Nam, Mắt Bão, Cloudflare" },
-      { "key": "nameservers", "label": "Cặp Máy Chủ NameServers", "type": "text", "placeholder": "VD: ns1.cloudflare.com, ns2.cloudflare.com" },
-      { "key": "key_passphrase", "label": "Mật Khẩu Private Key (Passphrase)", "type": "password", "placeholder": "Passphrase giải mã khóa bí mật SSL" },
-      { "key": "auto_renew", "label": "Chế Độ Tự Động Gia Hạn", "type": "select", "options": ["Tự động gia hạn qua thẻ", "Gia hạn thủ công qua hợp đồng hàng năm"], "default": "Gia hạn thủ công qua hợp đồng hàng năm" }
+      {
+        "key": "domain_name",
+        "label": "Tên Miền Đăng Ký (FQDN)",
+        "type": "text",
+        "placeholder": "VD: *.congty.vn hoặc portal.congty.vn",
+        "required": true,
+        "icon": "fa-solid fa-globe",
+        "color": "purple"
+      },
+      {
+        "key": "cert_type",
+        "label": "Loại Chứng Thư SSL/TLS",
+        "type": "select",
+        "options": [
+          "Wildcard SSL (*.domain.vn)",
+          "Multi-Domain SAN",
+          "Single Domain DV (Xác minh tên miền)",
+          "Organization Validated (OV)",
+          "Extended Validation (EV)"
+        ],
+        "default": "Wildcard SSL (*.domain.vn)",
+        "icon": "fa-solid fa-award",
+        "color": "pink"
+      },
+      {
+        "key": "issuer_ca",
+        "label": "Tổ Chức Cấp Phát (Certificate Authority)",
+        "type": "select",
+        "options": [
+          "DigiCert",
+          "Sectigo (Comodo)",
+          "GlobalSign",
+          "Let's Encrypt (Miễn phí)",
+          "GeoTrust",
+          "VNPT-CA / Viettel-CA"
+        ],
+        "default": "DigiCert",
+        "icon": "fa-solid fa-building-columns",
+        "color": "indigo"
+      },
+      {
+        "key": "dns_registrar",
+        "label": "Nhà Đăng Ký Tên Miền (DNS Registrar)",
+        "type": "text",
+        "placeholder": "VD: PA Việt Nam, Mắt Bão, Cloudflare",
+        "icon": "fa-solid fa-server",
+        "color": "blue"
+      },
+      {
+        "key": "nameservers",
+        "label": "Cặp Máy Chủ NameServers",
+        "type": "text",
+        "placeholder": "VD: ns1.cloudflare.com, ns2.cloudflare.com",
+        "icon": "fa-solid fa-cloud",
+        "color": "cyan"
+      },
+      {
+        "key": "key_passphrase",
+        "label": "Mật Khẩu Private Key (Passphrase)",
+        "type": "password",
+        "placeholder": "Passphrase giải mã khóa bí mật SSL",
+        "icon": "fa-solid fa-key",
+        "color": "rose"
+      },
+      {
+        "key": "auto_renew",
+        "label": "Chế Độ Tự Động Gia Hạn",
+        "type": "select",
+        "options": [
+          "Tự động gia hạn qua thẻ",
+          "Gia hạn thủ công qua hợp đồng hàng năm"
+        ],
+        "default": "Gia hạn thủ công qua hợp đồng hàng năm",
+        "icon": "fa-solid fa-repeat",
+        "color": "emerald"
+      }
     ]
   }
 }

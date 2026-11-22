@@ -1,15 +1,49 @@
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
-*.log
-desktop_error.log
-.venv/
-env/
+
+# Distribution / packaging
 dist/
 build/
+*.egg-info/
+*.egg
 *.spec
+
+# Binaries & Executables (Releases are distributed separately)
+*.exe
+PassDesk.exe
+
+# Logs & backups
+*.log
+desktop_error.log
+*.bak
+vault/backups/*
+!vault/backups/.gitkeep
+
+# Customer data & temporary spreadsheets (Prevent accidental leak)
+*.xlsx
+*.xls
+*.csv
+
+# KeePass Locks & temp files
+*.kdbx.lock
+*.tmp
+
+# Virtual Environments
+.venv/
+env/
+venv/
+ENV/
+
+# IDE & OS files
 .vscode/
 .idea/
-*.kdbx.lock
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Local scratch / agent directories
 agency-agents/
 tools/
+.pytest_cache/
