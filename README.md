@@ -1,10 +1,18 @@
-# 🛡️ PassDesk — Quản Lý Hạ Tầng IT, Tài Sản & Mật Khẩu Doanh Nghiệp
+<div align="center">
+  <img src="passdesk_logo.png" alt="PassDesk Logo" width="160">
+  <h1>PassDesk</h1>
+  <p><b>Hệ Thống Quản Lý Hạ Tầng CNTT, Thiết Bị & Mật Khẩu Doanh Nghiệp Đa Khách Hàng (ITAM & MSP)</b></p>
+  <p><i>KeePass KDBX v4 • Zero-Knowledge Envelope Encryption (Argon2id) • Liquid Glass macOS UI</i></p>
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Python: 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://python.org)
-[![Storage: KDBX v4](https://img.shields.io/badge/Storage-KeePass%20KDBX%20v4-brightgreen.svg)](https://keepass.info)
-[![UI: Apple System Settings / TwinDesk](https://img.shields.io/badge/UI-Liquid%20Glass%20(TwinDesk%20Style)-0a84ff.svg)](https://github.com/InukaAsith/TwinDesk)
-[![Platform: Windows Desktop Portable](https://img.shields.io/badge/Platform-Windows%20Portable%20x64-black.svg?logo=windows)](https://microsoft.com)
+  <p>
+    <a href="https://github.com/taitrim/passdesk/releases/latest"><img src="https://img.shields.io/github/v/release/taitrim/passdesk?logo=github&color=emerald&label=Release" alt="Latest Release"></a>
+    <a href="https://github.com/taitrim/passdesk/actions"><img src="https://img.shields.io/github/actions/workflow/status/taitrim/passdesk/build-release.yml?logo=githubactions&logoColor=white&label=CI%2FCD" alt="Build Status"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a>
+    <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.11+-3776AB.svg?logo=python&logoColor=white" alt="Python 3.11+"></a>
+    <a href="https://keepass.info"><img src="https://img.shields.io/badge/Storage-KeePass%20KDBX%20v4-brightgreen.svg" alt="Storage KDBX v4"></a>
+    <a href="https://github.com/InukaAsith/TwinDesk"><img src="https://img.shields.io/badge/UI-Liquid%20Glass-0a84ff.svg" alt="UI Liquid Glass"></a>
+  </p>
+</div>
 
 > **PassDesk** là phần mềm Desktop chuyên sâu dành cho Quản trị viên hệ thống (SysAdmin), Kỹ sư mạng/Hạ tầng, DevOps và các đơn vị cung cấp dịch vụ CNTT (MSP).
 > PassDesk quản lý tập trung toàn diện tài khoản quản trị, thiết bị mạng, máy chủ vật lý & ảo hóa, cơ sở dữ liệu, VPN, key bản quyền phần mềm và chứng thư số SSL cho nhiều tổ chức/khách hàng trên **một file cơ sở dữ liệu mã hóa chuẩn KeePass KDBX v4 duy nhất** đặt tại ổ cứng cục bộ, USB hoặc thư mục chia sẻ mạng nội bộ (Windows SMB Share / NAS).
@@ -153,6 +161,15 @@ PASS_MGMT/
     ├── generate_cool_logo.py        # Công cụ tạo logo thương hiệu
     └── setup_shared_folder.ps1      # PowerShell script tự động tạo SMB Share an toàn
 ```
+
+---
+
+## 🤝 Đóng Góp & Cộng Đồng (Community & Contributing)
+
+Chúng tôi luôn hoan nghênh mọi sự đóng góp từ cộng đồng quản trị hệ thống và bảo mật!
+* 📖 **Hướng Dẫn Đóng Góp**: Xem chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md).
+* 🛡️ **Chính Sách Báo Lỗi Bảo Mật**: Xem tại [SECURITY.md](SECURITY.md).
+* 📜 **Quy Tắc Ứng Xử**: Xem tại [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ---
 
