@@ -3,6 +3,7 @@
     "name": "Thiết Bị Mạng & Phần Cứng",
     "color": "#5e5ce6",
     "icon": "fa-solid fa-network-wired",
+    "has_credentials": true,
     "fields": [
       {
         "key": "device_category",
@@ -19,22 +20,25 @@
           "Thiết Bị Mạng Khác (KVM Over IP, Console Server)"
         ],
         "default": "Tường Lửa / Firewall & UTM (Fortinet, Palo Alto, Cisco, Sophos)",
+        "icon": "fa-solid fa-layer-group",
         "color": "blue",
-        "required": true
+        "required": false
       },
       {
         "key": "management_ip",
         "label": "Địa chỉ IP Quản Trị / Host",
         "type": "text",
         "placeholder": "192.168.1.1 hoặc gw.congty.vn",
+        "icon": "fa-solid fa-network-wired",
         "color": "blue",
-        "required": true
+        "required": false
       },
       {
         "key": "management_port",
         "label": "Cổng Quản Trị (Port)",
-        "type": "number",
+        "type": "text",
         "placeholder": "22, 443, 8443, 80, 23",
+        "icon": "fa-solid fa-plug",
         "color": "cyan"
       },
       {
@@ -50,6 +54,7 @@
           "SNMPv3 (Giám Sát & Quản Trị)"
         ],
         "default": "SSH (Cổng 22 - Khuyên Dùng)",
+        "icon": "fa-solid fa-terminal",
         "color": "indigo"
       },
       {
@@ -57,6 +62,7 @@
         "label": "Mật Khẩu Đặc Quyền Enable / Secret",
         "type": "password",
         "placeholder": "Mật khẩu cấp quyền quản trị enable/root của Cisco/Fortinet...",
+        "icon": "fa-solid fa-key",
         "color": "rose"
       },
       {
@@ -64,6 +70,7 @@
         "label": "Dòng Máy / Model Thiết Bị",
         "type": "text",
         "placeholder": "VD: FortiGate 100F, Cisco Catalyst 9300, MikroTik CCR2004",
+        "icon": "fa-solid fa-microchip",
         "color": "emerald"
       },
       {
@@ -71,6 +78,7 @@
         "label": "Số Serial / Service Tag",
         "type": "text",
         "placeholder": "VD: FG100FTK21008892, FOC24180A92...",
+        "icon": "fa-solid fa-barcode",
         "color": "purple"
       },
       {
@@ -78,6 +86,7 @@
         "label": "Phiên Bản Firmware / OS",
         "type": "text",
         "placeholder": "VD: FortiOS 7.4.2, Cisco IOS-XE 17.9.4, RouterOS 7.12",
+        "icon": "fa-solid fa-code-branch",
         "color": "teal"
       },
       {
@@ -85,6 +94,7 @@
         "label": "VLAN Quản Trị (Mgmt VLAN)",
         "type": "text",
         "placeholder": "VD: VLAN 99 (192.168.99.0/24)",
+        "icon": "fa-solid fa-sitemap",
         "color": "amber"
       },
       {
@@ -92,6 +102,7 @@
         "label": "Vị Trí Tủ Rack / Data Center",
         "type": "text",
         "placeholder": "VD: Tủ Rack Server A - U10 (Phòng Server Tầng 3)",
+        "icon": "fa-solid fa-location-dot",
         "color": "slate"
       }
     ]
@@ -100,6 +111,7 @@
     "name": "Tài Khoản & Cấu Hình VPN",
     "color": "#00c7be",
     "icon": "fa-solid fa-shield-halved",
+    "has_credentials": true,
     "fields": [
       {
         "key": "vpn_type",
@@ -115,8 +127,10 @@
           "SSTP / PPTP (Windows Built-in / MikroTik)"
         ],
         "default": "SSL-VPN (Fortinet / Cisco / Palo Alto / Sophos)",
+        "icon": "fa-solid fa-shield-halved",
         "color": "teal",
-        "required": true
+        "required": false,
+        "vpn_scopes": ["all"]
       },
       {
         "key": "vpn_client_app",
@@ -145,35 +159,60 @@
           "Phần mềm khác / Tùy chỉnh"
         ],
         "default": "FortiClient VPN (Fortinet)",
-        "color": "blue"
+        "icon": "fa-solid fa-desktop",
+        "color": "blue",
+        "required": false,
+        "vpn_scopes": ["ssl_vpn", "openvpn", "wireguard", "ipsec", "zerotrust", "sstp"]
       },
       {
         "key": "gateway_url",
-        "label": "Địa Chỉ Cổng / Gateway Portal URL (SSL-VPN)",
+        "label": "Địa Chỉ Cổng / Portal URL",
         "type": "text",
-        "placeholder": "VD: https://vpn.congty.vn:10443 hoặc https://remote.company.com",
-        "color": "cyan"
+        "placeholder": "VD: https://vpn.congty.vn:10443 hoặc https://login.tailscale.com",
+        "icon": "fa-solid fa-globe",
+        "color": "cyan",
+        "required": false,
+        "vpn_scopes": ["ssl_vpn", "zerotrust"]
       },
       {
         "key": "server_host",
-        "label": "Máy Chủ VPN / Gateway IP / FQDN",
+        "label": "Máy Chủ VPN / Endpoint IP / Peer WAN",
         "type": "text",
         "placeholder": "VD: vpn.congty.vn hoặc 203.0.113.1",
-        "color": "indigo"
+        "icon": "fa-solid fa-server",
+        "color": "indigo",
+        "required": false,
+        "vpn_scopes": ["ssl_vpn", "openvpn", "wireguard", "ipsec", "site_to_site", "sstp"]
       },
       {
         "key": "server_port",
         "label": "Cổng Kết Nối (Port)",
-        "type": "number",
-        "placeholder": "VD: 1194 (OpenVPN), 51820 (WireGuard), 443 (SSL/SSTP), 500/4500 (IPsec)",
-        "color": "purple"
+        "type": "text",
+        "placeholder": "VD: 10443, 1194, 51820, 443, 500/4500",
+        "icon": "fa-solid fa-plug",
+        "color": "purple",
+        "required": false,
+        "vpn_scopes": ["ssl_vpn", "openvpn", "wireguard", "ipsec", "site_to_site", "sstp"]
+      },
+      {
+        "key": "config_file_path",
+        "label": "Đường Dẫn File Cấu Hình (.ovpn / .conf)",
+        "type": "text",
+        "placeholder": "VD: \\\\SERVER\\VPN\\client.ovpn hoặc D:\\VPN\\wg0.conf",
+        "icon": "fa-solid fa-file-code",
+        "color": "teal",
+        "required": false,
+        "vpn_scopes": ["openvpn", "wireguard", "sstp"]
       },
       {
         "key": "tunnel_group_realm",
         "label": "Nhóm Người Dùng / Tunnel Profile / Realm",
         "type": "text",
         "placeholder": "VD: /it-admins, Group-Engineers, Default-Profile",
-        "color": "emerald"
+        "icon": "fa-solid fa-users-gear",
+        "color": "emerald",
+        "required": false,
+        "vpn_scopes": ["ssl_vpn", "openvpn", "ipsec", "sstp"]
       },
       {
         "key": "otp_mechanism",
@@ -188,84 +227,110 @@
           "Chứng thư số Client Certificate (PKI)"
         ],
         "default": "Mật khẩu tĩnh (Không dùng 2FA)",
-        "color": "amber"
-      },
-      {
-        "key": "config_file_path",
-        "label": "Đường Dẫn File Cấu Hình (.ovpn / .conf)",
-        "type": "text",
-        "placeholder": "VD: \\\\\\\\SERVER\\\\VPN\\\\client.ovpn hoặc D:\\\\VPN\\\\client.conf",
-        "color": "teal"
+        "icon": "fa-solid fa-mobile-screen",
+        "color": "amber",
+        "required": false,
+        "vpn_scopes": ["ssl_vpn", "openvpn", "ipsec", "sstp"]
       },
       {
         "key": "preshared_key",
         "label": "Khóa Bí Mật Pre-Shared Key (PSK)",
         "type": "password",
         "placeholder": "Khóa bí mật IPsec PSK / L2TP Secret...",
-        "color": "rose"
-      },
-      {
-        "key": "wg_client_ip",
-        "label": "Địa Chỉ IP Client WireGuard (Interface Address)",
-        "type": "text",
-        "placeholder": "VD: 10.8.0.2/32 (hoặc 10.13.13.2/24)",
-        "color": "cyan"
-      },
-      {
-        "key": "wg_private_key",
-        "label": "Khóa Bí Mật Client (WireGuard Private Key)",
-        "type": "password",
-        "placeholder": "Khóa riêng tư 32-byte Base64 của máy con...",
-        "color": "rose"
-      },
-      {
-        "key": "wg_public_key",
-        "label": "Khóa Công Khai Server (WireGuard Server Public Key)",
-        "type": "text",
-        "placeholder": "Khóa công khai 32-byte Base64 của Server...",
-        "color": "indigo"
-      },
-      {
-        "key": "wg_allowed_ips",
-        "label": "Dải Mạng Định Tuyến (AllowedIPs)",
-        "type": "text",
-        "placeholder": "VD: 0.0.0.0/0 (Full Tunnel) hoặc 192.168.1.0/24, 10.0.0.0/8 (Split Tunnel)",
-        "color": "blue"
-      },
-      {
-        "key": "wg_dns",
-        "label": "Máy Chủ DNS Trong Tunnel",
-        "type": "text",
-        "placeholder": "VD: 1.1.1.1, 8.8.8.8, 10.8.0.1",
-        "color": "slate"
-      },
-      {
-        "key": "network_id",
-        "label": "Tên Mạng / Tailnet / Network ID (Zero-Trust)",
-        "type": "text",
-        "placeholder": "VD: my-company.ts.net hoặc 1234567890abcdef",
-        "color": "purple"
-      },
-      {
-        "key": "auth_key",
-        "label": "Khóa Cấp Phép Node (Auth Key / Pre-Auth Key)",
-        "type": "password",
-        "placeholder": "Khóa tskey-auth-xxx hoặc node token để gia nhập mạng...",
-        "color": "rose"
+        "icon": "fa-solid fa-key",
+        "color": "rose",
+        "required": false,
+        "vpn_scopes": ["ipsec", "site_to_site"]
       },
       {
         "key": "local_subnet",
         "label": "Dải Mạng Nội Bộ Local (Site-to-Site CIDR)",
         "type": "text",
         "placeholder": "VD: 192.168.10.0/24 (Mạng văn phòng chính)",
-        "color": "blue"
+        "icon": "fa-solid fa-network-wired",
+        "color": "blue",
+        "required": false,
+        "vpn_scopes": ["site_to_site"]
       },
       {
         "key": "remote_subnet",
         "label": "Dải Mạng Nội Bộ Remote (Site-to-Site CIDR)",
         "type": "text",
         "placeholder": "VD: 192.168.20.0/24 (Mạng chi nhánh)",
-        "color": "indigo"
+        "icon": "fa-solid fa-route",
+        "color": "indigo",
+        "required": false,
+        "vpn_scopes": ["site_to_site"]
+      },
+      {
+        "key": "wg_client_ip",
+        "label": "Địa Chỉ IP Interface / Mesh IP",
+        "type": "text",
+        "placeholder": "VD: 10.8.0.2/32 (hoặc 100.64.0.5)",
+        "icon": "fa-solid fa-ethernet",
+        "color": "cyan",
+        "required": false,
+        "vpn_scopes": ["wireguard", "zerotrust"]
+      },
+      {
+        "key": "wg_private_key",
+        "label": "Khóa Bí Mật Client (WireGuard Private Key)",
+        "type": "password",
+        "placeholder": "Khóa riêng tư 44 ký tự Base64 của máy con...",
+        "icon": "fa-solid fa-lock",
+        "color": "rose",
+        "required": false,
+        "vpn_scopes": ["wireguard"]
+      },
+      {
+        "key": "wg_public_key",
+        "label": "Khóa Công Khai Server (WireGuard Public Key)",
+        "type": "text",
+        "placeholder": "Khóa công khai 44 ký tự Base64 của Server...",
+        "icon": "fa-solid fa-shield",
+        "color": "indigo",
+        "required": false,
+        "vpn_scopes": ["wireguard"]
+      },
+      {
+        "key": "wg_allowed_ips",
+        "label": "Dải Mạng Định Tuyến (AllowedIPs)",
+        "type": "text",
+        "placeholder": "VD: 0.0.0.0/0 (Full Tunnel) hoặc 192.168.1.0/24 (Split Tunnel)",
+        "icon": "fa-solid fa-arrows-split-up-and-left",
+        "color": "blue",
+        "required": false,
+        "vpn_scopes": ["wireguard"]
+      },
+      {
+        "key": "wg_dns",
+        "label": "Máy Chủ DNS Trong Tunnel",
+        "type": "text",
+        "placeholder": "VD: 1.1.1.1, 8.8.8.8, 10.8.0.1",
+        "icon": "fa-solid fa-diagram-project",
+        "color": "slate",
+        "required": false,
+        "vpn_scopes": ["wireguard"]
+      },
+      {
+        "key": "network_id",
+        "label": "Tên Mạng / Tailnet / Network ID",
+        "type": "text",
+        "placeholder": "VD: my-company.ts.net hoặc 1234567890abcdef",
+        "icon": "fa-solid fa-circle-nodes",
+        "color": "purple",
+        "required": false,
+        "vpn_scopes": ["zerotrust"]
+      },
+      {
+        "key": "auth_key",
+        "label": "Khóa Cấp Phép Node (Auth Key / Pre-Auth Key)",
+        "type": "password",
+        "placeholder": "Khóa tskey-auth-xxx hoặc node token để gia nhập mạng...",
+        "icon": "fa-solid fa-fingerprint",
+        "color": "rose",
+        "required": false,
+        "vpn_scopes": ["zerotrust"]
       }
     ]
   },
@@ -273,13 +338,14 @@
     "name": "Máy Chủ & Ảo Hóa",
     "color": "#0a84ff",
     "icon": "fa-solid fa-server",
+    "has_credentials": true,
     "fields": [
       {
         "key": "server_ip",
         "label": "IP Máy Chủ / OS IP",
         "type": "text",
         "placeholder": "VD: 10.0.0.15",
-        "required": true,
+        "required": false,
         "icon": "fa-solid fa-network-wired",
         "color": "blue"
       },
@@ -303,7 +369,7 @@
       {
         "key": "remote_port",
         "label": "Cổng Kết Nối Từ Xa (Port)",
-        "type": "number",
+        "type": "text",
         "placeholder": "22, 3389, 443, 8006, 5900",
         "icon": "fa-solid fa-plug",
         "color": "orange"
@@ -411,6 +477,7 @@
     "name": "Quản Trị Hệ Thống",
     "color": "#bf5af2",
     "icon": "fa-solid fa-shield-halved",
+    "has_credentials": true,
     "fields": [
       {
         "key": "account_scope",
@@ -475,6 +542,7 @@
     "name": "Cơ Sở Dữ Liệu",
     "color": "#ff9f0a",
     "icon": "fa-solid fa-database",
+    "has_credentials": true,
     "fields": [
       {
         "key": "db_engine",
@@ -498,14 +566,14 @@
         "label": "Host IP / Cluster VIP",
         "type": "text",
         "placeholder": "VD: 10.0.10.50",
-        "required": true,
+        "required": false,
         "icon": "fa-solid fa-server",
         "color": "blue"
       },
       {
         "key": "port",
         "label": "Cổng Kết Nối (Port)",
-        "type": "number",
+        "type": "text",
         "placeholder": "5432, 1521, 1433, 3306, 6379",
         "icon": "fa-solid fa-plug",
         "color": "orange"
@@ -554,6 +622,7 @@
     "name": "Dịch Vụ, Email & Web App",
     "color": "#30d158",
     "icon": "fa-solid fa-globe",
+    "has_credentials": true,
     "fields": [
       {
         "key": "service_type",
@@ -674,13 +743,14 @@
     "name": "Key Bản Quyền Phần Mềm",
     "color": "#ff375f",
     "icon": "fa-solid fa-key",
+    "has_credentials": false,
     "fields": [
       {
         "key": "software_name",
         "label": "Tên Phần Mềm Được Cấp Phép",
         "type": "text",
         "placeholder": "VD: Microsoft 365 E5, Windows Server 2022, Adobe Creative Cloud",
-        "required": true,
+        "required": false,
         "icon": "fa-solid fa-box-open",
         "color": "amber"
       },
@@ -795,13 +865,14 @@
     "name": "Chứng Thư & Tên Miền",
     "color": "#ff6482",
     "icon": "fa-solid fa-certificate",
+    "has_credentials": false,
     "fields": [
       {
         "key": "domain_name",
         "label": "Tên Miền Đăng Ký (FQDN)",
         "type": "text",
         "placeholder": "VD: *.congty.vn hoặc portal.congty.vn",
-        "required": true,
+        "required": false,
         "icon": "fa-solid fa-globe",
         "color": "purple"
       },

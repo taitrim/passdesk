@@ -18,6 +18,7 @@ from src.core.vault_session import (
     vault_session,
     require_unlocked,
     classify_category,
+    get_or_create_category_group,
     serialize_entry
 )
 
@@ -25,7 +26,9 @@ logger = logging.getLogger("PassDesk.Router.Entries")
 router = APIRouter(tags=["Asset & Credential Entries"])
 
 class CreateEntryRequest(BaseModel):
-    group_uuid: str
+    group_uuid: Optional[str] = None
+    client_uuid: Optional[str] = None
+    category_type: Optional[str] = None
     title: str
     username: Optional[str] = ""
     password: Optional[str] = ""
@@ -36,6 +39,7 @@ class CreateEntryRequest(BaseModel):
     custom_properties: Optional[Dict[str, Any]] = {}
 
 class UpdateEntryRequest(BaseModel):
+    category_type: Optional[str] = None
     title: str
     username: Optional[str] = ""
     password: Optional[str] = ""
@@ -68,7 +72,7 @@ async def global_search_entries(q: str = Query("", min_length=0)):
         client_uuid_str = str(client_group.uuid).replace("-", "")
 
         for sub in client_group.subgroups:
-            c_type = classify_category(sub.name)
+            c_type = classify_category(sub.name, sub.notes or "")
             for entry in sub.entries:
                 title = entry.title or ""
                 user = entry.username or ""
@@ -247,12 +251,28 @@ async def get_personal_vault():
 async def create_entry(req: CreateEntryRequest):
     require_unlocked()
     kp = vault_session.get_kp()
-    try:
-        g_uuid = uuid.UUID(req.group_uuid)
-    except Exception:
-        raise HTTPException(status_code=400, detail="UUID nhóm không hợp lệ")
 
-    target_group = kp.find_groups(uuid=g_uuid, first=True)
+    target_group = None
+    if req.group_uuid:
+        try:
+            g_uuid = uuid.UUID(req.group_uuid)
+            target_group = kp.find_groups(uuid=g_uuid, first=True)
+        except Exception:
+            raise HTTPException(status_code=400, detail="UUID nhóm không hợp lệ")
+
+    if req.client_uuid and req.category_type:
+        try:
+            c_uuid = uuid.UUID(req.client_uuid)
+            client_group = kp.find_groups(uuid=c_uuid, first=True)
+            if client_group:
+                target_group = get_or_create_category_group(kp, client_group, req.category_type)
+        except Exception:
+            pass
+    elif target_group and req.category_type:
+        is_personal_target = "canhan_" in target_group.name.lower() or (target_group.parentgroup and "canhan_" in target_group.parentgroup.name.lower())
+        if not is_personal_target and target_group.parentgroup and classify_category(target_group.name, target_group.notes or "") != req.category_type:
+            target_group = get_or_create_category_group(kp, target_group.parentgroup, req.category_type)
+
     if not target_group:
         raise HTTPException(status_code=404, detail="Không tìm thấy nhóm mục tiêu")
 
@@ -284,8 +304,8 @@ async def create_entry(req: CreateEntryRequest):
 
     if req.custom_properties:
         for k, v in req.custom_properties.items():
-            if k and v is not None:
-                is_protect = any(sec in k.lower() for sec in ["secret", "key", "password", "token", "private"])
+            if k and v is not None and str(v).strip() != "":
+                is_protect = any(sec in k.lower() for sec in ["secret", "key", "password", "token", "private", "psk"])
                 entry.set_custom_property(k, str(v), protect=is_protect)
 
     vault_session.save_kp(kp)
@@ -307,6 +327,13 @@ async def update_entry(entry_uuid: str, req: UpdateEntryRequest):
     is_personal_entry = entry.group and ("canhan_" in entry.group.name.lower() or (entry.group.parentgroup and "canhan_" in entry.group.parentgroup.name.lower()))
     if not is_personal_entry and vault_session.current_user and not vault_session.current_user.get("can_edit", True):
         raise HTTPException(status_code=403, detail="Tài khoản của bạn chỉ có quyền Xem (Read-Only)")
+
+    if not is_personal_entry and req.category_type and entry.group and entry.group.parentgroup:
+        cur_type = classify_category(entry.group.name, entry.group.notes or "")
+        if req.category_type != cur_type:
+            new_group = get_or_create_category_group(kp, entry.group.parentgroup, req.category_type)
+            if new_group and new_group.uuid != entry.group.uuid:
+                kp.move_entry(entry, new_group)
 
     entry.title = req.title
     entry.username = req.username or ""
@@ -331,8 +358,8 @@ async def update_entry(entry_uuid: str, req: UpdateEntryRequest):
 
     if req.custom_properties:
         for k, v in req.custom_properties.items():
-            if k and v is not None and v != "••••••••••••":
-                is_protect = any(sec in k.lower() for sec in ["secret", "key", "password", "token", "private"])
+            if k and v is not None and v != "••••••••••••" and str(v).strip() != "":
+                is_protect = any(sec in k.lower() for sec in ["secret", "key", "password", "token", "private", "psk"])
                 entry.set_custom_property(k, str(v), protect=is_protect)
 
     vault_session.save_kp(kp)

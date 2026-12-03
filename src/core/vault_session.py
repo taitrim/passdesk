@@ -9,6 +9,7 @@ Bao gồm:
 """
 
 import os
+import re
 import json
 import shutil
 import logging
@@ -24,7 +25,8 @@ from src.core.config import (
     DEFAULT_VAULT_PATH,
     BACKUP_DIR,
     load_security_settings,
-    load_vault_config
+    load_vault_config,
+    load_schemas
 )
 
 logger = logging.getLogger("PassDesk.VaultSession")
@@ -40,8 +42,37 @@ def get_desktop_window():
     global _desktop_window
     return _desktop_window
 
-def classify_category(name: str) -> str:
-    nl = name.lower().replace("-", "_").replace(" ", "_")
+CORE_CATEGORY_GROUP_CONFIG = {
+    "network": ("01_Thiet_Bi_Mang", "Router, Firewall, Core Switch, Access Switch, WiFi AP"),
+    "vpn": ("02_Tai_Khoan_VPN", "SSL-VPN, OpenVPN, WireGuard, IPsec, Tailscale, Remote Access"),
+    "server": ("03_May_Chu_Va_Ao_Hoa", "Dell/HP iDRAC, VMware ESXi, Proxmox, Hyper-V"),
+    "admin": ("03_Quan_Tri_He_Thong", "Domain Admin, Root Linux, Cloud AWS/Azure/GCP"),
+    "database": ("04_Co_So_Du_Lieu", "Oracle, MS SQL, PostgreSQL, MySQL, Redis"),
+    "webapp": ("05_Dich_Vu_Va_Web_App", "Portal HRM, ERP, CRM, Email Doanh Nghiệp, Web App"),
+    "license": ("06_Key_Ban_Quyen_Phan_Mem", "Windows Server, VMware CALs, Office, Antivirus Keys"),
+    "certificate": ("07_Chung_Thu_Va_Ten_Mien", "SSL Wildcard Certs, Domain Registrar, DNS"),
+}
+
+def classify_category(name: str, notes: str = "") -> str:
+    if notes:
+        m = re.search(r"\[schema:([a-z0-9_]+)\]", notes, re.IGNORECASE)
+        if m:
+            return m.group(1).lower()
+
+    nl = (name or "").lower().replace("-", "_").replace(" ", "_")
+    nl_stripped = re.sub(r"^\d+_", "", nl)
+
+    # Kiểm tra các phân nhóm tùy chỉnh trong Schema trước (nếu khớp chính xác hoặc prefix)
+    try:
+        schemas = load_schemas()
+        core_keys = set(CORE_CATEGORY_GROUP_CONFIG.keys())
+        for skey in schemas.keys():
+            if skey not in core_keys:
+                if nl_stripped == skey or nl == f"custom_{skey}" or nl.endswith(f"_{skey}"):
+                    return skey
+    except Exception:
+        pass
+
     if any(k in nl for k in ["vpn", "tunnel", "wireguard", "openvpn", "remote_access", "tailscale"]):
         return "vpn"
     if any(k in nl for k in ["quan_tri", "quantri", "admin", "domain_admin", "iam", "root_linux", "cloud_admin"]):
@@ -59,6 +90,29 @@ def classify_category(name: str) -> str:
     if any(k in nl for k in ["mang", "network", "router", "firewall", "switch", "access_point", "thiet_bi"]):
         return "network"
     return "network"
+
+def get_or_create_category_group(kp, parent_group, cat_type: str):
+    """Tìm hoặc tự động khởi tạo nhóm con trong KDBX cho loại tài sản/tài khoản (bao gồm cả loại tùy chỉnh mới)."""
+    cat_key = (cat_type or "network").strip().lower()
+    for sub in parent_group.subgroups:
+        if classify_category(sub.name, sub.notes or "") == cat_key:
+            return sub
+
+    if cat_key in CORE_CATEGORY_GROUP_CONFIG:
+        g_name, g_notes = CORE_CATEGORY_GROUP_CONFIG[cat_key]
+        for sub in parent_group.subgroups:
+            if sub.name.lower() == g_name.lower():
+                return sub
+        return kp.add_group(parent_group, g_name, notes=g_notes)
+
+    schemas = load_schemas()
+    cat_info = schemas.get(cat_key, {})
+    cat_title = cat_info.get("name", cat_key)
+    next_idx = len(parent_group.subgroups) + 1
+    safe_slug = re.sub(r"[^a-z0-9_]+", "_", cat_key).strip("_") or "custom"
+    g_name = f"{next_idx:02d}_{safe_slug}"
+    g_notes = f"{cat_title} [schema:{cat_key}]"
+    return kp.add_group(parent_group, g_name, notes=g_notes)
 
 def serialize_entry(entry, can_view_secrets: bool = True) -> Dict[str, Any]:
     from datetime import timezone
@@ -95,7 +149,9 @@ def serialize_entry(entry, can_view_secrets: bool = True) -> Dict[str, Any]:
 
     custom_props = {}
     for k, v in entry.custom_properties.items():
-        is_secret = any(sec in k.lower() for sec in ["secret", "key", "password", "token", "private"])
+        if v is None or str(v).strip() == "":
+            continue
+        is_secret = any(sec in k.lower() for sec in ["secret", "key", "password", "token", "private", "psk"])
         if not can_view_secrets and is_secret:
             custom_props[k] = "••••••••••••"
         else:
@@ -120,7 +176,7 @@ def serialize_entry(entry, can_view_secrets: bool = True) -> Dict[str, Any]:
         "custom_properties": custom_props,
         "group_uuid": entry.group.uuid.hex if entry.group else None,
         "group_name": entry.group.name if entry.group else "",
-        "category_type": classify_category(entry.group.name if entry.group else "")
+        "category_type": classify_category(entry.group.name if entry.group else "", entry.group.notes if entry.group else "")
     }
 
 def trigger_auto_snapshot(vault_path: str):

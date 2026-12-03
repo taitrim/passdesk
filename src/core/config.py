@@ -152,32 +152,61 @@ def load_schemas() -> Dict[str, Any]:
         except Exception:
             pass
 
+    if not user_schema:
+        if base_schema:
+            try:
+                save_schemas(base_schema)
+            except Exception:
+                pass
+            return base_schema
+        return {}
+
     if not base_schema:
         return user_schema
-    if not user_schema:
-        return base_schema
 
     has_update = False
-    for cat, data in base_schema.items():
-        if cat not in user_schema:
-            user_schema[cat] = data
-            has_update = True
-        else:
-            base_fields = {f['key']: f for f in data.get('fields', [])}
-            user_field_keys = {f['key'] for f in user_schema[cat].get('fields', [])}
-            for k, bf in base_fields.items():
-                if k not in user_field_keys:
-                    user_schema[cat]['fields'].append(bf)
-                    has_update = True
-                else:
-                    for uf in user_schema[cat]['fields']:
-                        if uf.get('key') == k and len(bf.get('options', [])) > len(uf.get('options', [])):
-                            uf['options'] = bf['options']
-                            has_update = True
-            if 'color' in data and not user_schema[cat].get('color'):
-                user_schema[cat]['color'] = data['color']
-            if 'icon' in data and not user_schema[cat].get('icon'):
-                user_schema[cat]['icon'] = data['icon']
+
+    # Đảm bảo nâng cấp 1 lần duy nhất từ phiên bản cũ (chưa có 'vpn' hoặc chưa có 'has_credentials')
+    # Tuyệt đối KHÔNG thêm lại các trường đã bị người dùng xóa hoặc ghi đè tùy chỉnh của người dùng.
+    if "vpn" not in user_schema and "vpn" in base_schema:
+        user_schema["vpn"] = base_schema["vpn"]
+        has_update = True
+
+    needs_v2_migration = any(
+        cat in user_schema and "has_credentials" not in user_schema[cat]
+        for cat in ("network", "vpn", "server", "admin", "database", "webapp", "license", "certificate")
+    )
+
+    if needs_v2_migration:
+        for cat, data in base_schema.items():
+            if cat not in user_schema:
+                continue
+            if "has_credentials" not in user_schema[cat]:
+                user_schema[cat]["has_credentials"] = data.get("has_credentials", True)
+                has_update = True
+            if "color" in data and not user_schema[cat].get("color"):
+                user_schema[cat]["color"] = data["color"]
+                has_update = True
+            if "icon" in data and not user_schema[cat].get("icon"):
+                user_schema[cat]["icon"] = data["icon"]
+                has_update = True
+
+            if cat == "vpn":
+                base_fields = {f["key"]: f for f in data.get("fields", [])}
+                for uf in user_schema["vpn"].get("fields", []):
+                    k = uf.get("key")
+                    if k == "server_port" and uf.get("type") == "number":
+                        uf["type"] = "text"
+                        has_update = True
+                    if k == "vpn_type" and uf.get("required") is True:
+                        uf["required"] = False
+                        has_update = True
+                    if k in base_fields and "vpn_scopes" in base_fields[k] and "vpn_scopes" not in uf:
+                        uf["vpn_scopes"] = base_fields[k]["vpn_scopes"]
+                        has_update = True
+                    if k in base_fields and not uf.get("icon") and base_fields[k].get("icon"):
+                        uf["icon"] = base_fields[k]["icon"]
+                        has_update = True
 
     if has_update:
         try:

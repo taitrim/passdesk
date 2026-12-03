@@ -16,10 +16,12 @@ from typing import Optional, Dict, Any, List
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
+from src.core.config import load_schemas
 from src.core.vault_session import (
     vault_session,
     require_unlocked,
     classify_category,
+    get_or_create_category_group,
     serialize_entry,
     get_desktop_window
 )
@@ -66,7 +68,7 @@ async def get_dashboard():
         c_expired = 0
 
         for sub in client_group.subgroups:
-            c_type = classify_category(sub.name)
+            c_type = classify_category(sub.name, sub.notes or "")
             cnt = len(sub.entries)
             c_counts[c_type] = c_counts.get(c_type, 0) + cnt
             c_counts["total"] += cnt
@@ -151,7 +153,7 @@ async def list_clients():
         }
 
         for sub in g.subgroups:
-            c_type = classify_category(sub.name)
+            c_type = classify_category(sub.name, sub.notes or "")
             cnt = len(sub.entries)
             counts[c_type] = counts.get(c_type, 0) + cnt
             counts["total"] += cnt
@@ -181,14 +183,9 @@ async def create_client(req: CreateClientRequest):
             raise HTTPException(status_code=400, detail="Khách hàng này đã tồn tại!")
 
     new_client = kp.add_group(kp.root_group, safe_name, notes=req.notes)
-    kp.add_group(new_client, "01_Thiet_Bi_Mang", notes="Router, Firewall, Core Switch, Access Switch, WiFi AP")
-    kp.add_group(new_client, "02_Tai_Khoan_VPN", notes="SSL-VPN, OpenVPN, WireGuard, IPsec, Tailscale, Remote Access")
-    kp.add_group(new_client, "03_May_Chu_Va_Ao_Hoa", notes="Dell/HP iDRAC, VMware ESXi, Proxmox, Hyper-V")
-    kp.add_group(new_client, "03_Quan_Tri_He_Thong", notes="Domain Admin, Root Linux, Cloud AWS/Azure/GCP")
-    kp.add_group(new_client, "04_Co_So_Du_Lieu", notes="Oracle, MS SQL, PostgreSQL, MySQL, Redis")
-    kp.add_group(new_client, "05_Dich_Vu_Va_Web_App", notes="Portal HRM, ERP, CRM, Email, VPN")
-    kp.add_group(new_client, "06_Key_Ban_Quyen_Phan_Mem", notes="Windows Server, VMware CALs, Antivirus Keys")
-    kp.add_group(new_client, "07_Chung_Thu_Va_Ten_Mien", notes="SSL Wildcard Certs, Domain Registrar, DNS")
+    schemas = load_schemas()
+    for skey in schemas.keys():
+        get_or_create_category_group(kp, new_client, skey)
 
     vault_session.save_kp(kp)
     return {"success": True, "uuid": new_client.uuid.hex, "name": new_client.name}
@@ -198,6 +195,7 @@ async def get_client_details(client_uuid: str):
     require_unlocked()
     kp = vault_session.get_kp()
     can_view = vault_session.current_user.get("can_view_secrets", True) if vault_session.current_user else True
+    can_edit = vault_session.current_user.get("can_edit", True) if vault_session.current_user else True
 
     try:
         u_obj = uuid.UUID(client_uuid)
@@ -208,11 +206,21 @@ async def get_client_details(client_uuid: str):
     if not client_group:
         raise HTTPException(status_code=404, detail="Không tìm thấy khách hàng")
 
-    # Tự động đảm bảo mỗi khách hàng đều có phân nhóm VPN riêng biệt
-    has_vpn_sub = any(classify_category(s.name) == "vpn" for s in client_group.subgroups)
-    if not has_vpn_sub and client_group.subgroups:
+    schemas = load_schemas()
+
+    # Tự động đảm bảo mỗi khách hàng đều có đủ phân nhóm VPN và các loại tài khoản mới trong Schema
+    existing_types = {classify_category(s.name, s.notes or "") for s in client_group.subgroups}
+    schema_added = False
+    if client_group.subgroups and can_edit:
+        for skey in schemas.keys():
+            if skey not in existing_types and (skey == "vpn" or skey not in ("network", "server", "admin", "database", "webapp", "license", "certificate")):
+                try:
+                    get_or_create_category_group(kp, client_group, skey)
+                    schema_added = True
+                except Exception:
+                    pass
+    if schema_added:
         try:
-            kp.add_group(client_group, "08_Tai_Khoan_VPN", notes="Tài khoản SSL-VPN, WireGuard, OpenVPN, IPsec, Remote Access")
             vault_session.save_kp(kp)
         except Exception:
             pass
@@ -243,10 +251,19 @@ async def get_client_details(client_uuid: str):
         vault_session.save_kp(kp)
 
     categories = []
+    type_counts = {}
+    raw_cats = []
     for sub in sorted(client_group.subgroups, key=lambda x: x.name):
-        c_type = classify_category(sub.name)
+        c_type = classify_category(sub.name, sub.notes or "")
+        type_counts[c_type] = type_counts.get(c_type, 0) + 1
+        raw_cats.append((sub, c_type))
+
+    for sub, c_type in raw_cats:
         entries = [serialize_entry(e, can_view_secrets=can_view) for e in sub.entries]
-        d_name = sub.name[3:].replace("_", " ") if sub.name[:2].isdigit() else sub.name.replace("_", " ")
+        if c_type in schemas and schemas[c_type].get("name") and type_counts.get(c_type, 0) == 1:
+            d_name = schemas[c_type]["name"]
+        else:
+            d_name = sub.name[3:].replace("_", " ") if sub.name[:2].isdigit() else sub.name.replace("_", " ")
 
         categories.append({
             "uuid": sub.uuid.hex,
